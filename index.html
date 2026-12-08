@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>RB Tech Solution | Electrical Products & Services</title>
+
+  <meta name="description" content="RB Tech Solution offers a wide range of electrical products, electrical supplies, installation, repair and maintenance services.">
+  <meta name="keywords" content="RB Tech Solution, electrical products, electrical supplies, LED lights, wires, cables, switches, MCB, electrical services">
+  <meta name="author" content="RB Tech Solution">
+  <meta name="theme-color" content="#087f3c">
+
+  
+  <link rel="icon" type="image/png" href="images/rb-tech-favicon.svg">
+  <link rel="stylesheet" href="style.css">
+
+  <meta property="og:title" content="RB Tech Solution | Electrical Products & Services">
+  <meta property="og:description" content="Electrical products, supplies and services. Contact RB Tech Solution for product enquiries and support.">
+  
+  <meta property="og:type" content="website">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RB Tech Solution | Electrical Products & Services">
+  <meta name="twitter:description" content="Electrical products and services from RB Tech Solution.">
+
+  <style>
+    /* CONTACT POPUP */
+    .contact-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(0,0,0,.78);
+      padding: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .contact-popup.active {
+      display: flex;
+    }
+
+    .contact-popup-box {
+      position: relative;
+      background: #fff;
+      color: #26352b;
+      width: 100%;
+      max-width: 750px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 35px;
+      border-radius: 12px;
+      box-shadow: 0 15px 55px rgba(0,0,0,.3);
+    }
+
+    .contact-popup-header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 0 35px;
+    }
+
+    .contact-popup-header h2 {
+      color: #075b30;
+      font-size: 30px;
+      margin: 5px 0 10px;
+    }
+
+    .contact-popup-header p {
+      color: #555;
+      margin: 0;
+    }
+
+    .contact-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      border: 0;
+      background: #075b30;
+      color: white;
+      font-size: 27px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .contact-close:hover {
+      background: #dc2626;
+    }
+
+    .contact-popup-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+      gap: 0;
+    }
+
+    .contact-details-box {
+      background: #f8faf8;
+      padding: 25px;
+      border-radius: 8px;
+      border: 1px solid #e1e9e2;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .contact-details-box h3 {
+      color: #075b30;
+      margin: 0 0 20px;
+    }
+
+    .contact-detail-item {
+      margin-bottom: 18px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-detail-item strong {
+      display: block;
+      color: #075b30;
+      margin-bottom: 3px;
+    }
+
+    .contact-detail-item a {
+      color: #087f3c;
+      text-decoration: none;
+    }
+
+    .contact-detail-item a:hover {
+      text-decoration: underline;
+    }
+
+    /* MARKETING CONTENT */
+    .marketing-grid,
+    .news-grid {
+      display: block !important;
+      width: 100%;
+    }
+
+    .marketing-item {
+      background: #fff;
+      border: 1px solid #e2e8e3;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,.06);
+      color: #26352b;
+    }
+
+    .marketing-item img,
+    .marketing-item video {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      background: #eef2ef;
+    }
+
+    .marketing-item-body {
+      padding: 17px;
+    }
+
+    .marketing-item-body h3 {
+      color: #075b30;
+      margin: 0 0 10px;
+    }
+
+    .marketing-item-body p {
+      color: #555;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .marketing-item button,
+    .marketing-item a {
+      display: inline-block;
+      margin: 5px 6px 0 0;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 5px;
+      background: #087f3c;
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .marketing-viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100001;
+      background: rgba(0,0,0,.88);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .marketing-viewer.active {
+      display: flex;
+    }
+
+    .marketing-viewer-box {
+      position: relative;
+      background: white;
+      width: 100%;
+      max-width: 950px;
+      max-height: 92vh;
+      overflow: auto;
+      padding: 45px 18px 18px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    #closeMarketingViewer {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      border: 0;
+      background: #075b30;
+      color: white;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    #marketingViewerContent img,
+    #marketingViewerContent video,
+    #marketingViewerContent iframe {
+      max-width: 100%;
+      width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border: 0;
+    }
+
+    #marketingViewerContent h2 {
+      color: #075b30;
+    }
+
+    /* CONTINUOUS MARKETING SLIDER */
+    .marketing-slider {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 48px;
+    }
+
+    .marketing-slider-viewport {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .marketing-slider-track {
+      display: flex;
+      width: max-content;
+      align-items: stretch;
+      will-change: transform;
+    }
+
+    .marketing-slider-group {
+      display: flex;
+      flex: 0 0 auto;
+      width: max-content;
+      gap: 20px;
+      padding-right: 20px;
+      align-items: stretch;
+    }
+
+    .marketing-slider-group .marketing-item {
+      flex: 0 0 280px;
+      width: 280px;
+      min-width: 280px;
+      max-width: 280px;
+      box-sizing: border-box;
+    }
+
+    .marketing-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 10;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background: #08a045;
+      color: white;
+      font-size: 19px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .marketing-left {
+      left: 3px;
+    }
+
+    .marketing-right {
+      right: 3px;
+    }
+
+    .marketing-arrow:hover {
+      background: #075b30;
+    }
+
+    .marketing-slider-group video {
+      display: block;
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    /* HERO SECTION */
+    body {
+      position: relative;
+      padding-top: 0 !important;
+    }
+
+    .top-strip,
+    .site-header {
+      position: relative !important;
+      z-index: 1000 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .hero-section {
+      position: relative !important;
+      display: block !important;
+      width: 100% !important;
+      height: 65vh !important;
+      height: 65svh !important;
+      min-height: 300px !important;
+      margin-top: calc(-1 * var(--site-header-height, 0px)) !important;
+      margin-bottom: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      background: #071b2b;
+      box-sizing: border-box;
+      z-index: 0 !important;
+    }
+
+    .hero-marketing-slider {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #071b2b;
+    }
+
+    .hero-marketing-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .7s ease;
+      overflow: hidden;
+    }
+
+    .hero-marketing-slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 1;
+    }
+
+    .hero-marketing-slider > .hero-static-image,
+    .hero-marketing-slide img,
+    .hero-marketing-slide video {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      object-position: center center;
+      background: #071b2b;
+      border: 0 !important;
+    }
+
+    .hero-marketing-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.65);
+      color: #fff;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .hero-marketing-arrow:hover {
+      background: #087f3c;
+    }
+
+    .hero-marketing-prev {
+      left: 15px;
+    }
+
+    .hero-marketing-next {
+      right: 15px;
+    }
+
+    .hero-marketing-dots {
+      position: absolute;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hero-marketing-dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,.6);
+      cursor: pointer;
+    }
+
+    .hero-marketing-dot.active {
+      background: #08a045;
+      transform: scale(1.3);
+    }
+
+    .hero-image-label {
+      display: none !important;
+    }
+
+    .trust-strip {
+      position: relative;
+      z-index: 1;
+      margin-top: 0;
+    }
+
+    /* GOOGLE MAP */
+    .intello-location-map {
+      display: block;
+      width: 100%;
+      height: 300px;
+      margin: 15px 0 20px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .intello-location-map iframe {
+      display: block;
+      visibility: visible;
+      width: 100%;
+      height: 300px;
+      border: 0;
+    }
+
+    /* MAIN NAVIGATION */
+    .site-header #mainNav > a,
+    .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+      color: #fff !important;
+      -webkit-text-fill-color: #fff !important;
+      font-weight: 700 !important;
+      text-shadow: 1px 2px 5px #000 !important;
+    }
+
+    .site-header #mainNav .mega-menu,
+    .site-header #mainNav .mega-menu *,
+    .site-header #mainNav .dropdown-menu,
+    .site-header #mainNav .dropdown-menu * {
+      color: #000 !important;
+      -webkit-text-fill-color: #000 !important;
+      text-shadow: none !important;
+    }
+
+    .site-header #mainNav .mega-menu a:hover,
+    .site-header #mainNav .dropdown-menu a:hover {
+      color: #08a045 !important;
+      -webkit-text-fill-color: #08a045 !important;
+    }
+
+    .site-header .header-inner {
+      transform: translateY(-12px);
+    }
+
+    @media (max-width: 768px) {
+      .contact-popup {
+        padding: 10px;
+        align-items: flex-start;
+      }
+
+      .contact-popup-box {
+        padding: 55px 16px 20px;
+        max-height: 96vh;
+      }
+
+      .contact-popup-header h2 {
+        font-size: 23px;
+      }
+
+      .contact-details-box {
+        padding: 17px;
+      }
+
+      .hero-section {
+        min-height: 300px !important;
+      }
+
+      .hero-marketing-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 19px;
+      }
+
+      .hero-marketing-prev {
+        left: 8px;
+      }
+
+      .hero-marketing-next {
+        right: 8px;
+      }
+
+      .marketing-slider {
+        padding: 10px 38px;
+      }
+
+      .marketing-slider-group .marketing-item {
+        flex: 0 0 245px;
+        width: 245px;
+        min-width: 245px;
+        max-width: 245px;
+      }
+
+      .marketing-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .intello-location-map,
+      .intello-location-map iframe {
+        height: 250px;
+      }
+    }
+  </style>
+
+  <script>
+    document.addEventListener("error", function(event) {
+      const img = event.target;
+
+      if (
+        img instanceof HTMLImageElement &&
+        img.closest(".hero-section")
+      ) {
+        img.style.display = "none";
+      }
+    }, true);
+  </script>
+</head>
+
+<body>
+
+  <!-- TOP STRIP -->
+  <div class="top-strip">
+    <a href="tel:+919663116089">+91 96631 16089</a>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+
+     <a href="#home" class="brand">
+  <div class="brand-info">
+    <img
+      id="siteBrandLogo"
+      src="images/rb-tech-logo.svg"
+      alt="RB Tech Solution Logo"
+    >
+
+    <h1 id="siteBrandName" style="display:none;">
+      RB TECH SOLUTION
+    </h1>
+    
+  </div>
+</a>
+      <button id="menuToggle" type="button"
+        aria-label="Open navigation menu" aria-expanded="false">☰</button>
+
+      <nav id="mainNav">
+        <a href="#home">Home</a>
+
+        <div class="nav-dropdown">
+          <a href="#products" class="dropdown-toggle">Products</a>
+          <div class="mega-menu">
+            <div>
+              <h3>Lighting & Wiring</h3>
+              <a href="#products" data-category="LED Lighting">LED Lights & Panels</a>
+              <a href="#products" data-category="Wires & Cables">Wires & Cables</a>
+              <a href="#products" data-category="Switches & Sockets">Switches & Sockets</a>
+            </div>
+            <div>
+              <h3>Power & Protection</h3>
+              <a href="#products" data-category="MCB, RCCB & DB">MCB, RCCB & Distribution Boards</a>
+              <a href="#products" data-category="Inverter & Battery">Inverters & Batteries</a>
+              <a href="#products" data-category="Motors & Pumps">Motors & Pumps</a>
+            </div>
+            <div>
+              <h3>More Products</h3>
+              <a href="#products" data-category="Fans & Ventilation">Fans & Ventilation</a>
+              <a href="#products" data-category="Electrical Tools">Electrical Tools</a>
+              <a href="#products" data-category="Solar Products">Solar Products</a>
+              <a href="#products">View All Products →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <a href="#marketing" class="dropdown-toggle">Marketing</a>
+          <div class="dropdown-menu">
+            <a href="#companyNews">Company News</a>
+            <a href="#brochures">Product Brochures</a>
+            <a href="#videos">Videos</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#printPress">Print & Press</a>
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <a href="#solutions" class="dropdown-toggle">Solutions</a>
+          <div class="dropdown-menu">
+            <a href="#solutions">Residential</a>
+            <a href="#solutions">Commercial</a>
+            <a href="#solutions">Industrial</a>
+            <a href="#solutions">Industrial</a>
+            <a href="#solutions">Retail</a>
+            <a href="#solutions">Solar & Renewable Energy</a>
+            <a href="#solutions">Electrical Maintenance</a>
+            <a href="#solutions">Power Backup</a>
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <a href="#support" class="dropdown-toggle">Support</a>
+          <div class="dropdown-menu">
+            <a href="#support">Technical Support</a>
+            <a href="#support">Warranty Support</a>
+            <a href="#support">Downloads</a>
+            <a href="#" class="open-contact">Contact Support</a>
+          </div>
+        </div>
+
+        <a href="inquiry.html">Inquiry</a>
+        <a href="#partner">Partner Connect</a>
+        <a href="#" class="open-contact">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO MEDIA -->
+  <section class="hero-section" id="home">
+    <div id="heroMarketingSlider" class="hero-marketing-slider">
+      <img
+        src="images/rb-tech-logo.svg"
+        alt="RB Tech Solution"
+        class="hero-static-image"
+      >
+    </div>
+  </section>
+
+  <!-- TRENDING PRODUCTS -->
+  <section id="trending">
+    <div class="section-heading">
+      <h2>Trending Products</h2>
+      <p>Discover featured and popular electrical products.</p>
+    </div>
+
+    <div id="trendingGrid">
+      <p>Loading trending products...</p>
+    </div>
+
+    <div style="text-align:center;margin-top:25px;">
+      <a href="#products"
+        style="display:inline-block;padding:12px 25px;background:#08a045;color:white;border-radius:6px;font-weight:bold;">
+        SHOW ALL PRODUCTS
+      </a>
+    </div>
+  </section>
+
+  <!-- PRODUCT CATEGORIES -->
+  <section id="productCategories">
+    <div class="section-heading">
+      <h2>Electrical Product Categories</h2>
+      <p>Explore electrical products for residential, commercial and industrial use.</p>
+    </div>
+    <div class="category-grid">
+      <button class="category-card" type="button" data-category="Switches & Sockets">
+        <img src="images/rb-tech-logo.svg" alt="Switches & Sockets">
+        <h3>Switches & Sockets</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="LED Lighting">
+        <img src="images/rb-tech-logo.svg" alt="LED Lighting">
+        <h3>LED Lighting</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Wires & Cables">
+        <img src="images/rb-tech-logo.svg" alt="Wires & Cables">
+        <h3>Wires & Cables</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="MCB, RCCB & DB">
+        <img src="images/rb-tech-logo.svg" alt="MCB, RCCB & DB">
+        <h3>MCB, RCCB & DB</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Fans & Ventilation">
+        <img src="images/rb-tech-logo.svg" alt="Fans & Ventilation">
+        <h3>Fans & Ventilation</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Motors & Pumps">
+        <img src="images/rb-tech-logo.svg" alt="Motors & Pumps">
+        <h3>Motors & Pumps</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Inverter & Battery">
+        <img src="images/rb-tech-logo.svg" alt="Inverter & Battery">
+        <h3>Inverter & Battery</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Electrical Tools">
+        <img src="images/rb-tech-logo.svg" alt="Electrical Tools">
+        <h3>Electrical Tools</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Electrical Accessories">
+        <img src="images/rb-tech-logo.svg" alt="Electrical Accessories">
+        <h3>Electrical Accessories</h3>
+      </button>
+
+      <button class="category-card" type="button" data-category="Solar Products">
+        <img src="images/rb-tech-logo.svg" alt="Solar Products">
+        <h3>Solar Products</h3>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products">
+    <div class="section-heading">
+      <h2>Our Products</h2>
+      <p>Explore our electrical product collection.</p>
+    </div>
+
+    <div class="product-toolbar">
+      <input type="search" id="searchInput"
+        placeholder="Search products, model or category..."
+        aria-label="Search products">
+
+      <select id="categoryFilter" aria-label="Filter by product category">
+        <option value="">All Categories</option>
+        <option value="Switches & Sockets">Switches & Sockets</option>
+        <option value="LED Lighting">LED Lighting</option>
+        <option value="Wires & Cables">Wires & Cables</option>
+        <option value="MCB, RCCB & DB">MCB, RCCB & DB</option>
+        <option value="Fans & Ventilation">Fans & Ventilation</option>
+        <option value="Motors & Pumps">Motors & Pumps</option>
+        <option value="Inverter & Battery">Inverter & Battery</option>
+        <option value="Electrical Tools">Electrical Tools</option>
+        <option value="Electrical Accessories">Electrical Accessories</option>
+        <option value="Solar Products">Solar Products</option>
+      </select>
+    </div>
+
+    <div id="productGrid">
+      <p>Loading products...</p>
+    </div>
+  </section>
+
+  <!-- SOLUTIONS -->
+  <section id="solutions">
+    <div class="section-heading">
+      <h2>Electrical Solutions For Every Need</h2>
+      <p>Electrical products and services for homes, shops, offices and industrial requirements.</p>
+    </div>
+
+    <div class="solutions-grid">
+      <a href="#" class="solution-card open-contact"><h3>Residential</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Commercial</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Industrial</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Industrial</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Law Enforcement</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Real Estate</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Retail</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Solar & Renewable Energy</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Electrical Maintenance</h3></a>
+      <a href="#" class="solution-card open-contact"><h3>Power Backup</h3></a>
+    </div>
+  </section>
+
+  <!-- MARKETING CONTENT -->
+  <div id="marketing">
+    <section id="companyNews">
+      <div class="section-heading">
+        <h2>Company News</h2>
+        <p>Latest company news and announcements.</p>
+      </div>
+      <div id="companyNewsGrid" class="marketing-grid">
+        <p>Loading company news...</p>
+      </div>
+    </section>
+
+    <section id="brochures">
+      <div class="section-heading">
+        <h2>Product Brochures</h2>
+        <p>View and download product brochures and documents.</p>
+      </div>
+      <div id="brochuresGrid" class="marketing-grid">
+        <p>Loading brochures...</p>
+      </div>
+    </section>
+
+    <section id="videos">
+      <div class="section-heading">
+        <h2>Videos</h2>
+        <p>Watch product demonstrations and security solution videos.</p>
+      </div>
+      <div id="videosGrid" class="marketing-grid">
+        <p>Loading videos...</p>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="section-heading">
+        <h2>Gallery</h2>
+        <p>Explore photos of products, installations and company activities.</p>
+      </div>
+      <div id="galleryGrid" class="marketing-grid">
+        <p>Loading gallery...</p>
+      </div>
+    </section>
+
+    <section id="printPress">
+      <div class="section-heading">
+        <h2>Print & Press</h2>
+        <p>Company publications, press releases and media resources.</p>
+      </div>
+      <div id="printPressGrid" class="marketing-grid">
+        <p>Loading Print & Press content...</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- MARKETING MEDIA VIEWER -->
+  <div id="marketingViewer" class="marketing-viewer"
+    role="dialog" aria-modal="true" aria-label="Media viewer">
+    <div class="marketing-viewer-box">
+      <button type="button" id="closeMarketingViewer"
+        aria-label="Close">×</button>
+      <div id="marketingViewerContent"></div>
+    </div>
+  </div>
+
+  <!-- SUPPORT -->
+  <section id="support">
+    <div class="section-heading">
+      <h2>Customer Support</h2>
+      <p>We are here to help you with product and service enquiries.</p>
+    </div>
+
+    <div class="support-grid">
+      <div class="support-card">
+        <h3>Technical Support</h3>
+        <p>Get assistance with electrical products and services.</p>
+      </div>
+
+      <div class="support-card">
+        <h3>Warranty Support</h3>
+        <p>Contact us for warranty-related enquiries.</p>
+      </div>
+
+      <div class="support-card">
+        <h3>Downloads</h3>
+        <p>Ask us for product manuals and documentation.</p>
+      </div>
+
+      <div class="support-card">
+        <h3>Product Assistance</h3>
+        <p>Get help choosing the right security solution.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNER CONNECT -->
+  <section id="partner">
+    <div class="section-heading">
+      <h2>Partner Connect</h2>
+      <p>
+        Interested in working with RB Tech Solution?
+        Contact us to discuss business and partnership opportunities.
+      </p>
+      <a href="inquiry.html">Become a Partner</a>
+    </div>
+  </section>
+
+  <!-- CAREERS -->
+  <section id="careers">
+    <div class="section-heading">
+      <h2>Working With Us</h2>
+      <p>Interested in working with our team? Contact us to discuss available opportunities.</p>
+      <a href="inquiry.html">Contact Us</a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="newsletter-section">
+    <h2>Need an Electrical Solution?</h2>
+    <p>Contact RB Tech Solution for electrical products, installation and maintenance services.</p>
+    <a href="inquiry.html">Send Inquiry Today</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+
+      <div>
+        <h3>RB TECH SOLUTION</h3>
+        <p>
+          Electrical Products & Services.
+          Providing electrical products, installation and maintenance solutions
+          for homes, offices and businesses.
+        </p>
+
+        <p style="margin-top:12px;">
+          Phone / WhatsApp:
+          <a href="https://wa.me/919663116089" target="_blank" rel="noopener">
+            +91 96631 16089
+          </a>
+        </p>
+
+        <p>
+          Email:
+          <a href="mailto:ajayhasda623@gmail.com">ajayhasda623@gmail.com</a>
+        </p>
+
+        <div class="contact-detail-item">
+          <strong>Address</strong>
+          Service location: Please contact us
+        </div>
+
+        <div class="contact-detail-item">
+          <strong>Customer Location</strong>
+          <a href="https://www.google.com/maps"
+            target="_blank" rel="noopener">
+            📍 Get Directions on Google Maps
+          </a>
+        </div>
+
+<div class="contact-detail-item">
+          <strong>Business Hours</strong>
+          Please contact us by phone or WhatsApp for assistance.
+        </div>
+      </div>
+
+      <div>
+        <h3>Products</h3>
+        <a href="#products">Electrical Electrical Electrical Accessories</a>
+        <a href="#products">LED Lighting</a>
+        <a href="#products">Wires & Cables</a>
+        <a href="#products">Switches & Sockets</a>
+        <a href="#products">Fans & Ventilations</a>
+        <a href="#products">Electrical Electrical Accessories</a>
+      </div>
+
+      <div>
+        <h3>Solutions</h3>
+        <a href="#solutions">Residential</a>
+        <a href="#solutions">Commercial</a>
+        <a href="#solutions">Healthcare</a>
+        <a href="#solutions">Industrial</a>
+        <a href="#solutions">Retail</a>
+        <a href="#solutions">Solar & Renewable Energy</a>
+      </div>
+
+      <div>
+        <h3>Quick Links</h3>
+        <a href="#about">About Us</a>
+        <a href="#marketing">Marketing</a>
+        <a href="#support">Support</a>
+        <a href="inquiry.html">Inquiry</a>
+        <a href="#partner">Partner Connect</a>
+        <a href="#" class="open-contact">Contact Us</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="footerYear">2026</span> RB Tech Solution. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- WHATSAPP FLOATING BUTTON -->
+  <a class="whatsapp-float"
+    href="https://wa.me/919663116089"
+    target="_blank" rel="noopener"
+    aria-label="Contact RB Tech Solution on WhatsApp">☎</a>
+
+  <!-- PRODUCT DETAILS MODAL -->
+  <div id="productModal" role="dialog" aria-modal="true" aria-label="Product details">
+    <div id="modalContent">
+      <button id="modalClose" type="button" aria-label="Close product details">×</button>
+    </div>
+  </div>
+
+  <!-- CONTACT POPUP -->
+  <div id="contactPopup" class="contact-popup"
+    role="dialog" aria-modal="true" aria-labelledby="contactPopupTitle">
+
+    <div class="contact-popup-box">
+      <button type="button" id="closeContactPopup"
+        class="contact-close" aria-label="Close Contact Popup">×</button>
+
+      <div class="contact-popup-header">
+        <h2 id="contactPopupTitle">Have queries, doubts or suggestions?</h2>
+        <p>We would love to hear from you. Please contact us.</p>
+      </div>
+
+      <div class="contact-popup-layout">
+        <div class="contact-details-box">
+          <h3>Contact Details</h3>
+
+          <div class="contact-detail-item">
+            <strong>Company</strong>
+            RB Tech Solution
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Business</strong>
+            Electrical Products & Services
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Contact Person</strong>
+            Ajay Hasda
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Phone / WhatsApp</strong>
+            <a href="https://wa.me/919663116089"
+              target="_blank" rel="noopener">
+              +91 96631 16089
+            </a>
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>E-mail</strong>
+            <a href="mailto:ajayhasda623@gmail.com">
+              ajayhasda623@gmail.com
+            </a>
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Address</strong>
+            Service location: Please contact us
+          </div>
+
+          <div class="contact-detail-item">
+            <strong>Customer Location</strong>
+            <a href="https://www.google.com/maps"
+              target="_blank" rel="noopener">
+              📍 Get Directions on Google Maps
+            </a>
+          </div>
+
+  <div class="contact-detail-item">
+            <strong>Business Hours</strong>
+            Please contact us by phone or WhatsApp for assistance.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT POPUP JAVASCRIPT -->
+  <script>
+    (function () {
+      const popup = document.getElementById("contactPopup");
+      const closeButton = document.getElementById("closeContactPopup");
+
+      if (!popup || !closeButton) return;
+
+      let previousFocus = null;
+
+      function openPopup(event) {
+        if (event) event.preventDefault();
+
+        previousFocus = document.activeElement;
+        popup.classList.add("active");
+        document.body.style.overflow = "hidden";
+        closeButton.focus();
+      }
+
+      function closePopup() {
+        popup.classList.remove("active");
+        document.body.style.overflow = "";
+
+        if (previousFocus && typeof previousFocus.focus === "function") {
+          previousFocus.focus();
+        }
+      }
+
+      document.querySelectorAll(".open-contact").forEach(link => {
+        link.addEventListener("click", openPopup);
+      });
+
+      closeButton.addEventListener("click", closePopup);
+
+      popup.addEventListener("click", function(event) {
+        if (event.target === popup) closePopup();
+      });
+
+      document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && popup.classList.contains("active")) {
+          closePopup();
+        }
+      });
+    })();
+  </script>
+
+  <!-- MOBILE MENU -->
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    menuToggle?.addEventListener("click", function() {
+      const isOpen = mainNav.classList.toggle("active");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    document.querySelectorAll(".dropdown-toggle").forEach(link => {
+      link.addEventListener("click", function(event) {
+        if (window.innerWidth <= 768) {
+          event.preventDefault();
+
+          const parent = this.closest(".nav-dropdown");
+          const menu = parent.querySelector(".mega-menu, .dropdown-menu");
+
+          if (!menu) return;
+
+          const isOpen = menu.style.display === "block";
+
+          document.querySelectorAll(
+            "#mainNav .mega-menu, #mainNav .dropdown-menu"
+          ).forEach(item => {
+            item.style.display = "none";
+          });
+
+          menu.style.display = isOpen ? "none" : "block";
+        }
+      });
+    });
+
+    document.querySelectorAll("#mainNav a").forEach(link => {
+      link.addEventListener("click", () => {
+        if (
+          window.innerWidth <= 768 &&
+          !link.classList.contains("dropdown-toggle")
+        ) {
+          mainNav.classList.remove("active");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.textContent = "☰";
+        }
+      });
+    });
+
+    const footerYear = document.getElementById("footerYear");
+
+    if (footerYear) {
+      footerYear.textContent = new Date().getFullYear();
+    }
+  </script>
+
+  <!-- HERO HEIGHT CALCULATION -->
+  <script>
+    (function() {
+      const hero = document.querySelector(".hero-section");
+      const topStrip = document.querySelector(".top-strip");
+      const header = document.querySelector(".site-header");
+
+      if (!hero) return;
+
+      function updateHeroHeight() {
+        const stripHeight = topStrip
+          ? topStrip.getBoundingClientRect().height
+          : 0;
+
+        const headerHeight = header
+          ? header.getBoundingClientRect().height
+          : 0;
+
+        const totalHeaderHeight = stripHeight + headerHeight;
+
+        hero.style.setProperty(
+          "--site-header-height",
+          totalHeaderHeight + "px"
+        );
+      }
+
+      updateHeroHeight();
+      window.addEventListener("resize", updateHeroHeight);
+
+      window.addEventListener("orientationchange", function() {
+        setTimeout(updateHeroHeight, 150);
+      });
+    })();
+  </script>
+
+  <!-- EXISTING APP JAVASCRIPT -->
+  <script type="module" src="app.js"></script>
+
+  <!-- PUBLIC MARKETING JAVASCRIPT -->
+  <script type="module" src="marketing.js"></script>
+
+</body>
+</html>
