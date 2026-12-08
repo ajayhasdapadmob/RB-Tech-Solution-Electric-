@@ -1,5 +1,4 @@
 
-
 const admin = require("firebase-admin");
 
 const ALLOWED_ORIGIN = "https://ajayhasdapadmob.github.io";
@@ -141,3 +140,4 @@ const decoded = await admin.auth().verifyIdToken(idToken);
     });
   }
 };
+
