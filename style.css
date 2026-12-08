@@ -1,20 +1,20 @@
 
 /* =========================================
-   INTELLO ELECTRIC
-   CCTV & SECURITY SYSTEMS WEBSITE
+   RB TECH SOLUTION
+   ELECTRICAL PRODUCTS & SERVICES WEBSITE
 ========================================= */
 
 :root {
-  --green: #08a045;
-  --green-dark: #075b30;
-  --green-light: #e9f8ef;
-  --dark: #101a18;
-  --dark-2: #17231f;
-  --text: #26332e;
-  --muted: #6c7772;
+  --green: #087fbd;
+  --green-dark: #075985;
+  --green-light: #e8f5fb;
+  --dark: #071b2b;
+  --dark-2: #102b3d;
+  --text: #263746;
+  --muted: #647789;
   --white: #ffffff;
-  --light: #f5f8f6;
-  --border: #e1e9e4;
+  --light: #f3f8fa;
+  --border: #dbe7ef;
   --shadow: 0 8px 28px rgba(0, 0, 0, .09);
   --radius: 12px;
 }
@@ -1486,7 +1486,7 @@ select:focus-visible {
 
 .product-detail-page {
   width: 100%;
-  color: #26332e;
+  color: #263746;
 }
 
 /* Navigation links */
@@ -1501,14 +1501,14 @@ select:focus-visible {
   padding: 15px 10px;
   margin: -30px -30px 25px;
   background: #ffffff;
-  border-bottom: 1px solid #e1e9e4;
+  border-bottom: 1px solid #dbe7ef;
 }
 
 .product-detail-navigation a {
   display: inline-block;
   padding: 10px 17px;
-  color: #075b30;
-  background: #e9f8ef;
+  color: #075985;
+  background: #e8f5fb;
   border-radius: 5px;
   font-size: 14px;
   font-weight: 700;
@@ -1516,7 +1516,7 @@ select:focus-visible {
 
 .product-detail-navigation a:hover {
   color: #ffffff;
-  background: #08a045;
+  background: #087fbd;
 }
 
 /* Product details */
@@ -1531,7 +1531,7 @@ select:focus-visible {
 
 .modal-product-image {
   min-height: 300px;
-  background: #f5f8f6;
+  background: #f3f8fa;
   border-radius: 10px;
 }
 
@@ -1545,7 +1545,7 @@ select:focus-visible {
 .modal-product-info h2 {
   margin: 10px 0 15px;
   font-size: 26px;
-  color: #101a18;
+  color: #071b2b;
 }
 
 .modal-product-info p {
@@ -1559,7 +1559,7 @@ select:focus-visible {
 
 .product-features h3 {
   margin-bottom: 10px;
-  color: #075b30;
+  color: #075985;
 }
 
 .product-features ul {
@@ -1578,13 +1578,13 @@ select:focus-visible {
   padding: 30px 0;
   margin: 25px 0;
   background: #ffffff;
-  border-top: 2px solid #e1e9e4;
+  border-top: 2px solid #dbe7ef;
   scroll-margin-top: 65px;
 }
 
 .product-specifications h2 {
   margin-bottom: 20px;
-  color: #101a18;
+  color: #071b2b;
   font-size: 26px;
 }
 
@@ -1602,20 +1602,20 @@ select:focus-visible {
 .specification-table th,
 .specification-table td {
   padding: 13px 15px;
-  border: 1px solid #e1e9e4;
+  border: 1px solid #dbe7ef;
   text-align: left;
   vertical-align: top;
 }
 
 .specification-table th {
   width: 32%;
-  color: #075b30;
+  color: #075985;
   background: #f0f8f3;
   font-weight: 700;
 }
 
 .specification-table td {
-  color: #26332e;
+  color: #263746;
   background: #ffffff;
   line-height: 1.6;
 }
@@ -1639,20 +1639,20 @@ select:focus-visible {
   width: 100%;
   padding: 30px 0;
   margin-top: 25px;
-  border-top: 2px solid #e1e9e4;
+  border-top: 2px solid #dbe7ef;
   background: #ffffff;
   scroll-margin-top: 65px;
 }
 
 .rfi-section h2 {
   margin-bottom: 10px;
-  color: #101a18;
+  color: #071b2b;
   font-size: 26px;
 }
 
 .rfi-required-note {
   margin-bottom: 22px;
-  color: #6c7772;
+  color: #647789;
   font-size: 13px;
 }
 
@@ -1670,7 +1670,7 @@ select:focus-visible {
 }
 
 #rfiForm .rfi-form-group label {
-  color: #26332e;
+  color: #263746;
   font-size: 14px;
   font-weight: 700;
 }
@@ -1684,7 +1684,7 @@ select:focus-visible {
   border: 1px solid #d5dfd8;
   border-radius: 6px;
   background: #ffffff;
-  color: #26332e;
+  color: #263746;
   outline: none;
 }
 
@@ -1696,7 +1696,7 @@ select:focus-visible {
 #rfiForm input:focus,
 #rfiForm select:focus,
 #rfiForm textarea:focus {
-  border-color: #08a045;
+  border-color: #087fbd;
   box-shadow: 0 0 0 3px rgba(8, 160, 69, .10);
 }
 
@@ -1722,9 +1722,9 @@ select:focus-visible {
 .rfi-captcha-question {
   min-width: 110px;
   padding: 11px 18px;
-  color: #075b30;
-  background: #e9f8ef;
-  border: 1px dashed #08a045;
+  color: #075985;
+  background: #e8f5fb;
+  border: 1px dashed #087fbd;
   border-radius: 6px;
   text-align: center;
   font-size: 19px;
@@ -1733,9 +1733,9 @@ select:focus-visible {
 
 .rfi-captcha-refresh {
   padding: 10px 14px;
-  border: 1px solid #08a045;
+  border: 1px solid #087fbd;
   border-radius: 6px;
-  color: #075b30;
+  color: #075985;
   background: #ffffff;
   font-weight: 700;
 }
@@ -1744,8 +1744,8 @@ select:focus-visible {
 
 #rfiForm .rfi-consent {
   padding: 15px;
-  background: #f5f8f6;
-  border: 1px solid #e1e9e4;
+  background: #f3f8fa;
+  border: 1px solid #dbe7ef;
   border-radius: 7px;
 }
 
@@ -1766,7 +1766,7 @@ select:focus-visible {
 }
 
 #rfiForm .rfi-consent a {
-  color: #087f3c;
+  color: #0891b2;
   text-decoration: underline;
   font-weight: 700;
 }
@@ -1779,13 +1779,13 @@ select:focus-visible {
   border: 0;
   border-radius: 6px;
   color: #ffffff;
-  background: #08a045;
+  background: #087fbd;
   font-weight: 700;
   cursor: pointer;
 }
 
 #rfiForm #rfiSubmitBtn:hover {
-  background: #075b30;
+  background: #075985;
 }
 
 #rfiForm #rfiSubmitBtn:disabled {
@@ -1803,13 +1803,13 @@ select:focus-visible {
 .product-additional-note {
   padding: 18px;
   margin: 20px 0;
-  background: #f5f8f6;
+  background: #f3f8fa;
   border-radius: 7px;
 }
 
 .product-additional-note h3 {
   margin-bottom: 8px;
-  color: #075b30;
+  color: #075985;
 }
 
 /* Mobile */
@@ -1885,7 +1885,7 @@ select:focus-visible {
   width: 100%;
   gap: 0;
   margin: 30px 0 0;
-  border-bottom: 2px solid #087f3c;
+  border-bottom: 2px solid #0891b2;
   background: #f4f7f5;
 }
 
@@ -1903,13 +1903,13 @@ select:focus-visible {
 }
 
 .product-detail-tab:hover {
-  color: #087f3c;
+  color: #0891b2;
   background: #eaf5ee;
 }
 
 .product-detail-tab.active {
-  color: #087f3c;
-  border-bottom-color: #087f3c;
+  color: #0891b2;
+  border-bottom-color: #0891b2;
   background: #ffffff;
 }
 
@@ -2033,7 +2033,7 @@ select:focus-visible {
   height: 42px;
   border: none;
   border-radius: 50%;
-  background: #08a045;
+  background: #087fbd;
   color: white;
   font-size: 19px;
   cursor: pointer;
@@ -2076,7 +2076,7 @@ select:focus-visible {
 /* DROPDOWN HOVER */
 .dropdown-menu a:hover,
 .mega-menu a:hover {
-  color: #08a045 !important;
+  color: #087fbd !important;
 }
 .marketing-gallery-slider {
   width: 100%;

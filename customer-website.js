@@ -22,7 +22,7 @@ const CUSTOMER_WEBSITES = {
     logo: "images/rb-tech-logo.svg",
     phone: "919663116089",
     email: "ajayhasda623@gmail.com",
-    address: "",
+    address: "Mangalore, Karnataka, India",
     whatsappMessage: "Hello RB Tech Solution, I need more information.",
     privacyUrl: "privacy-policy.html"
   }

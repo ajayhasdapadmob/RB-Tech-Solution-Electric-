@@ -588,7 +588,8 @@ function parseOCRProductDetails(rawText) {
   const result = {
     name: findTextValue(lines, [
       "Product Name",
-      "Camera Name",
+      "Item Name",
+      "Equipment Name",
       "Model Name",
       "Product"
     ]),
@@ -676,7 +677,7 @@ function parseOCRProductDetails(rawText) {
     const candidate = candidates.find(line =>
       line.length >= 5 &&
       line.length <= 120 &&
-      /camera|dome|bullet|turret|wireless|network/i.test(line) &&
+      /switch|socket|bulb|lamp|light|wire|cable|breaker|mcb|rccb|fan|motor|pump|inverter|battery|solar|electrical|conduit|tester|multimeter|tool/i.test(line) &&
       !/think security|think cp plus|specification|features|www\.|https?:/i.test(line) &&
       !isNonSpecificationLine(line)
     );
@@ -1985,7 +1986,7 @@ function productFormHTML(product = {}) {
           <label>Product Name *</label>
           <input id="productName" required
             value="${escapeHTML(product.name || "")}"
-            placeholder="Example: CP Plus 3MP Camera">
+            placeholder="Example: 20W LED Panel Light">
         </div>
 
         <div>
