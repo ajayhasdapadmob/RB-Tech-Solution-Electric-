@@ -22,34 +22,42 @@ const RBTECH_LOGO = "images/rb-tech-logo.svg";
 const DEFAULT_IMAGE = "images/rb-tech-logo.svg";
 
 /* ================= TENANT RESOLVER ================= */
+
+/* ================= TENANT RESOLVER ================= */
 async function resolveWebsiteTenant() {
   try {
-    // This repository is the standalone RB Tech Solution website.
-    // All public product/enquiry records are scoped to customerId = customer1.
-    currentTenantId = "customer1";
-    currentWebsiteMode = "legacy";
+    currentTenantId = "rbtechelectrical";
+    currentWebsiteMode = "customer";
 
-    let customerRecord = {};
-    try {
-      const customerSnap = await getDoc(doc(db, "customers", "customer1"));
-      if (customerSnap.exists()) customerRecord = customerSnap.data() || {};
-    } catch (readError) {
-      console.warn("RB Tech customer profile could not be read:", readError);
+    const customerSnap = await getDoc(
+      doc(db, "customers", currentTenantId)
+    );
+
+    if (!customerSnap.exists()) {
+      throw new Error("Electrical customer account not found.");
+    }
+
+    const customerRecord = customerSnap.data();
+
+    if (customerRecord.status !== "active") {
+      throw new Error("Electrical customer account is inactive.");
     }
 
     currentTenant = {
-      businessName: "RB Tech Solution",
-      phone: LEGACY_WHATSAPP_NUMBER,
-      whatsapp: LEGACY_WHATSAPP_NUMBER,
-      email: "ajayhasda623@gmail.com",
+      businessName: customerRecord.businessName || "RB Tech Solution Electrical",
+      phone: customerRecord.phone || "9663116089",
+      whatsapp: customerRecord.phone || "9663116089",
+      email: customerRecord.email || "ajayhasda623@gmail.com",
       websiteLogo: RBTECH_LOGO,
       logoUrl: RBTECH_LOGO,
-      ownerName: customerRecord.ownerName || "Ajay Hasda",
+      ownerName: customerRecord.ownerName || "AJAY HASDA",
       uid: customerRecord.uid || ""
     };
+
     return true;
+
   } catch (error) {
-    console.error("RB Tech website initialization error:", error);
+    console.error("Electrical tenant error:", error);
     return false;
   }
 }
