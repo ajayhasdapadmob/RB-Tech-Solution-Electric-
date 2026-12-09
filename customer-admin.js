@@ -127,11 +127,11 @@ function ensureActiveSubscription() {
    CUSTOMER LOOKUP
 ===================================== */
 
+
 async function getCustomerByUid(uid) {
   const customersQuery = query(
     collection(db, "customers"),
-    where("uid", "==", uid),
-    limit(1)
+    where("uid", "==", uid)
   );
 
   const snapshot = await getDocs(customersQuery);
@@ -142,12 +142,40 @@ async function getCustomerByUid(uid) {
     );
   }
 
-  const customerDoc = snapshot.docs[0];
-
-  return {
+  const customers = snapshot.docs.map(customerDoc => ({
     id: customerDoc.id,
     ...customerDoc.data()
+  }));
+
+  // Explicit customer mapping for duplicate UID
+  const CUSTOMER_UID_MAP = {
+    "urWJNtVLbDc0067FKeB0fMkVnYx1": "rbtechelectrical"
   };
+
+  const mappedCustomerId = CUSTOMER_UID_MAP[uid];
+
+  if (mappedCustomerId) {
+    const selectedCustomer = customers.find(
+      customer => customer.id === mappedCustomerId
+    );
+
+    if (!selectedCustomer) {
+      throw new Error(
+        "Mapped customer account nahi mila. Admin se contact kijiye."
+      );
+    }
+
+    return selectedCustomer;
+  }
+
+  // Other customers: accept only an unambiguous match
+  if (customers.length > 1) {
+    throw new Error(
+      "Is UID se multiple customer accounts mile. Master Admin se contact kijiye."
+    );
+  }
+
+  return customers[0];
 }
 
 /* =====================================
