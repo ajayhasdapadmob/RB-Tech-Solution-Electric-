@@ -1315,6 +1315,7 @@ function convertCustomerProductToGallery(product) {
    PUBLIC DOMAIN MAPPING
 ===================================== */
 
+
 async function resolveMarketingTenant() {
   const hostname = location.hostname
     .toLowerCase()
@@ -1326,7 +1327,22 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
-  // RB Tech legacy website
+  // RB Tech Solution Electrical - GitHub Pages
+  const isElectricalGitHubWebsite =
+    hostname === "ajayhasdapadmob.github.io" &&
+    pathname.startsWith("/rb-tech-solution-electric-/");
+
+  if (isElectricalGitHubWebsite) {
+    marketingTenantId = "rbtechelectrical";
+    marketingWebsiteMode = "customer";
+
+    console.log("Marketing tenant: RB Tech Solution Electrical");
+    console.log("Tenant ID:", marketingTenantId);
+
+    return true;
+  }
+
+  // Existing legacy RB Tech Solution website
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
     hostname === "rb-tech-solution-camera-pluse-pages.pages.dev" ||
@@ -1342,18 +1358,12 @@ async function resolveMarketingTenant() {
     marketingTenantId = "customer1";
 
     console.log("Marketing tenant: RB Tech Solution");
-
     return true;
   }
 
-  // Other customer domains
+  // Other customer custom domains
   try {
-    const websiteRef = doc(
-      db,
-      "publicWebsites",
-      hostname
-    );
-
+    const websiteRef = doc(db, "publicWebsites", hostname);
     const websiteSnap = await getDoc(websiteRef);
 
     if (!websiteSnap.exists()) {
@@ -1363,16 +1373,20 @@ async function resolveMarketingTenant() {
 
     const websiteData = websiteSnap.data();
 
-    if (websiteData.active !== true) {
-      console.error("Website mapping inactive:", hostname);
+    if (
+      websiteData.active !== true ||
+      (
+        websiteData.domainVerified !== true &&
+        websiteData.domainVerificationStatus !== "verified"
+      )
+    ) {
+      console.error("Website is inactive or not verified:", hostname);
       return false;
     }
 
     const mappedDomain = String(
       websiteData.domain || hostname
-    )
-      .toLowerCase()
-      .replace(/^www\./, "");
+    ).toLowerCase().replace(/^www\./, "");
 
     if (mappedDomain !== hostname) {
       console.error("Domain mismatch:", hostname);
@@ -1391,7 +1405,6 @@ async function resolveMarketingTenant() {
     marketingWebsiteMode = "customer";
 
     console.log("Marketing tenant:", marketingTenantId);
-
     return true;
 
   } catch (error) {
