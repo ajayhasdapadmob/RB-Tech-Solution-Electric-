@@ -14,7 +14,7 @@ import {
 
 /* ================= CONFIGURATION ================= */
 
-const TENANT_ID = "rbtechelectrical";
+const TENANT_ID = "roshanipowerservices";
 
 const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
