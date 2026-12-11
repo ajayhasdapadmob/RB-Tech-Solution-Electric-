@@ -17,13 +17,13 @@ import {
 
 const CUSTOMER_WEBSITES = {
   rbtechsolution: {
-    businessName: "RB Tech Solution",
-    tagline: "Electrical Products & Services",
-    logo: "images/rb-tech-logo.svg",
+    businessName: "ROSHANI POWER SERVICES",
+    tagline: "Electrical | Transformer | Motor Services",
+    logo: "images/roshani-power-services-logo.png",
     phone: "919663116089",
     email: "ajayhasda623@gmail.com",
     address: "Mangalore, Karnataka, India",
-    whatsappMessage: "Hello RB Tech Solution, I need more information.",
+    whatsappMessage: "Hello ROSHANI POWER SERVICES, I need more information.",
     privacyUrl: "privacy-policy.html"
   }
 };

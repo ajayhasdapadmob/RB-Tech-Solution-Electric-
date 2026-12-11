@@ -14,7 +14,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 /* ==========================================
-   RB TECH SOLUTION - CUSTOMER MARKETING ADMIN
+   ROSHANI POWER SERVICES - CUSTOMER MARKETING ADMIN
    Company News
    Product Brochures
    Videos

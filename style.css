@@ -1,6 +1,6 @@
 
 /* =========================================
-   RB TECH SOLUTION
+   ROSHANI POWER SERVICES
    ELECTRICAL PRODUCTS & SERVICES WEBSITE
 ========================================= */
 
@@ -2175,8 +2175,8 @@ transform: translateX(-50%) !important;
 }
 
 #siteBrandLogo {
-  width: 190px;
-  height: 65px;
+  width: 250px;
+  height: 82px;
   object-fit: contain;
 }
 
@@ -2213,3 +2213,17 @@ transform: translateX(-50%) !important;
   background: #ffffff !important;
 }
 /* Video CSS unchanged */
+
+/* Roshani Power Services full-width brand artwork */
+#heroMarketingSlider > .hero-static-image {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #ffffff;
+  padding: 18px;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  #heroMarketingSlider > .hero-static-image {
+    padding: 8px;
+  }
+}

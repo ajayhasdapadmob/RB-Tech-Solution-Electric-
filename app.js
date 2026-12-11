@@ -19,8 +19,9 @@ const TENANT_ID = "rbtechelectrical";
 const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
 
-const RBTECH_LOGO = "images/rb-tech-logo.svg";
-const DEFAULT_IMAGE = "images/rb-tech-logo.svg";
+const PUBLIC_BRAND_NAME = "ROSHANI POWER SERVICES";
+const ROSHANI_LOGO = "images/roshani-power-services-logo.png";
+const DEFAULT_IMAGE = "images/roshani-power-services-logo.png";
 const LEGACY_WHATSAPP_NUMBER = "919663116089";
 
 let currentTenantId = null;
@@ -70,8 +71,7 @@ function normalizeArray(value) {
 }
 
 function getBrandName() {
-  return currentTenant?.businessName?.trim() ||
-    "RB Tech Solution Electrical";
+  return PUBLIC_BRAND_NAME;
 }
 
 function getWhatsAppNumber() {
@@ -260,9 +260,7 @@ async function resolveWebsiteTenant() {
     }
 
     currentTenant = {
-      businessName:
-        customerRecord.businessName ||
-        "RB Tech Solution Electrical",
+      businessName: PUBLIC_BRAND_NAME,
 
       phone:
         customerRecord.phone ||
@@ -277,10 +275,10 @@ async function resolveWebsiteTenant() {
         "",
 
       websiteLogo:
-        RBTECH_LOGO,
+        ROSHANI_LOGO,
 
       logoUrl:
-        RBTECH_LOGO,
+        ROSHANI_LOGO,
 
       ownerName:
         customerRecord.ownerName ||
@@ -322,7 +320,7 @@ function applyTenantBranding() {
   });
 
   document.querySelectorAll("[data-brand-logo]").forEach(element => {
-    element.src = safeURL(currentTenant.websiteLogo) || RBTECH_LOGO;
+    element.src = safeURL(currentTenant.websiteLogo) || ROSHANI_LOGO;
   });
 
   document.title = `${getBrandName()} | Electrical Products & Services`;

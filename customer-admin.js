@@ -21,7 +21,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 /* =====================================
-   RB TECH SOLUTION - CUSTOMER ADMIN
+   ROSHANI POWER SERVICES - CUSTOMER ADMIN
    Dynamic PDF Specifications + OCR
 ===================================== */
 
@@ -226,26 +226,30 @@ async function loadCustomer(user) {
     currentUser = user;
     currentCustomer = customer;
 
+    // Display brand for this customer without changing the Firestore customer ID.
+    const displayBusinessName = customer.id === "rbtechelectrical"
+      ? "ROSHANI POWER SERVICES"
+      : (customer.businessName || customer.ownerName || "Customer");
+
     // Welcome name
     if ($("customerName")) {
       $("customerName").textContent = (
-        customer.businessName ||
-        customer.ownerName ||
-        user.email ||
-        "Customer"
+        customer.id === "rbtechelectrical"
+          ? displayBusinessName
+          : (customer.businessName || customer.ownerName || user.email || "Customer")
       ).toUpperCase();
     }
 
     // Header business name
     if ($("adminBrandName")) {
       $("adminBrandName").textContent =
-        customer.businessName || "RB Tech Solution";
+        displayBusinessName;
     }
 
     // Header subtitle
     if ($("businessTitle")) {
       $("businessTitle").textContent =
-        customer.businessName || "RB Tech Solution Admin Panel";
+        `${displayBusinessName} Admin Panel`;
     }
 
     // Subscription
@@ -3537,7 +3541,7 @@ async function showSection(section) {
         <h2>Overview</h2>
 
         <p>
-          Welcome to your RB Tech Solution Customer Admin Panel.
+          Welcome to your ROSHANI POWER SERVICES Customer Admin Panel.
         </p>
 
         <p>

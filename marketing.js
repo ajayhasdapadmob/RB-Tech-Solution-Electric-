@@ -1105,8 +1105,8 @@ function renderHeroSlider(items) {
 
       img.alt = item.title ||
         (marketingWebsiteMode === "customer"
-          ? "RB Tech Solution"
-          : "RB Tech Solution");
+          ? "ROSHANI POWER SERVICES"
+          : "ROSHANI POWER SERVICES");
 
       img.loading = index === 0 ? "eager" : "lazy";
 
@@ -1327,7 +1327,7 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
-  // RB Tech Solution Electrical - GitHub Pages
+  // ROSHANI POWER SERVICES - GitHub Pages
   const isElectricalGitHubWebsite =
     hostname === "ajayhasdapadmob.github.io" &&
     pathname.startsWith("/rb-tech-solution-electric-/");
@@ -1336,7 +1336,7 @@ async function resolveMarketingTenant() {
     marketingTenantId = "rbtechelectrical";
     marketingWebsiteMode = "customer";
 
-    console.log("Marketing tenant: RB Tech Solution Electrical");
+    console.log("Marketing tenant: ROSHANI POWER SERVICES");
     console.log("Tenant ID:", marketingTenantId);
 
     return true;
@@ -1357,7 +1357,7 @@ async function resolveMarketingTenant() {
     marketingWebsiteMode = "legacy";
     marketingTenantId = "customer1";
 
-    console.log("Marketing tenant: RB Tech Solution");
+    console.log("Marketing tenant: ROSHANI POWER SERVICES");
     return true;
   }
 
@@ -1453,7 +1453,7 @@ async function loadMarketingContent() {
     let customerProducts = [];
 
     /* =====================================
-       RB TECH SOLUTION - LEGACY WEBSITE
+       ROSHANI POWER SERVICES - WEBSITE
        customerId = customer1
     ===================================== */
 
