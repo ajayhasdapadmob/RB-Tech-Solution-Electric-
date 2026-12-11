@@ -305,6 +305,21 @@ async function resolveWebsiteTenant() {
   }
 }
 
+/* ================= INSTANT WEBSITE BRANDING ================= */
+
+function showInstantWebsiteBranding() {
+  document.title = `${PUBLIC_BRAND_NAME} | Electrical Products & Services`;
+
+  document.querySelectorAll("[data-brand-name]").forEach(element => {
+    element.textContent = PUBLIC_BRAND_NAME;
+  });
+
+  document.querySelectorAll("[data-brand-logo]").forEach(element => {
+    element.src = ROSHANI_LOGO;
+    element.loading = "eager";
+    element.decoding = "async";
+  });
+}
 
 /* ================= WEBSITE BRANDING ================= */
 
@@ -406,9 +421,12 @@ function productCardHTML(product) {
       <div class="product-image"
         onclick="window.openProductDetails('${id}')">
 
-        <img src="${image}"
+        <img
+          src="${image}"
           alt="${name}"
           loading="lazy"
+          decoding="async"
+          fetchpriority="low"
           onerror="this.onerror=null;this.src='${getFallbackImage()}'">
       </div>
 
@@ -431,24 +449,28 @@ function productCardHTML(product) {
     </div>`;
 }
 
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   if (!grid) return;
 
   grid.innerHTML = filteredProducts.length
-    ? filteredProducts.map(productCardHTML).join("")
+    ? filteredProducts.map((product, index) => {
+        let html = productCardHTML(product);
+
+        if (index < 2) {
+          html = html.replace(
+            'loading="lazy"',
+            'loading="eager"'
+          ).replace(
+            'fetchpriority="low"',
+            'fetchpriority="high"'
+          );
+        }
+
+        return html;
+      }).join("")
     : "<p>No products found.</p>";
-}
-
-function renderTrendingProducts() {
-  const grid = document.getElementById("trendingGrid");
-  if (!grid) return;
-
-  const trending = allProducts.filter(isTrending);
-
-  grid.innerHTML = trending.length
-    ? trending.map(productCardHTML).join("")
-    : "<p>No trending products available.</p>";
 }
 
 /* ================= SEARCH AND FILTER ================= */
@@ -993,6 +1015,22 @@ window.closeProductModal = closeProductModal;
 /* ================= INITIALIZE WEBSITE ================= */
 
 async function initializeWebsite() {
+
+  // Show static branding immediately
+  showInstantWebsiteBranding();
+
+  // Setup website interactions immediately
+  document.getElementById("searchInput")
+    ?.addEventListener("input", filterProducts);
+
+  document.getElementById("categoryFilter")
+    ?.addEventListener("change", filterProducts);
+
+  setupCategoryButtons();
+  setupModalEvents();
+  setupWebsiteInquiryForm();
+
+  // Verify tenant in background
   try {
     const tenantReady = await resolveWebsiteTenant();
 
@@ -1001,21 +1039,13 @@ async function initializeWebsite() {
       return;
     }
 
+    // Apply verified customer branding
     applyTenantBranding();
 
-    document.getElementById("searchInput")
-      ?.addEventListener("input", filterProducts);
-
-    document.getElementById("categoryFilter")
-      ?.addEventListener("change", filterProducts);
-
-    setupCategoryButtons();
-    setupModalEvents();
-    setupWebsiteInquiryForm();
-
-    renderCategoryImages();
-
-    await loadProducts();
+    // Load products only after verification
+    loadProducts().catch(error => {
+      console.error("Product loading error:", error);
+    });
 
     console.log(
       "Customer website initialized:",
@@ -1029,7 +1059,7 @@ async function initializeWebsite() {
 
     if (grid) {
       grid.innerHTML =
-        "<p>Website configuration error. Please contact support.</p>";
+        "<p>Website configuration could not be verified.</p>";
     }
 
     showMessage(
