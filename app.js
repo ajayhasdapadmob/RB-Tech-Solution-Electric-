@@ -241,6 +241,7 @@ function showExpiredWebsite() {
 /* ================= TENANT RESOLVER ================= */
 
 
+
 async function resolveWebsiteTenant() {
   try {
     currentTenantId = TENANT_ID;
@@ -249,7 +250,7 @@ async function resolveWebsiteTenant() {
     const publicRef = doc(
       db,
       "publicWebsites",
-      TENANT_ID
+      PUBLIC_WEBSITE_CONFIG_ID
     );
 
     const publicSnap = await getDoc(publicRef);
@@ -278,16 +279,19 @@ async function resolveWebsiteTenant() {
     }
 
     if (expiry.toDate().getTime() <= Date.now()) {
+      websiteExpired = true;
       return false;
     }
+
+    websiteExpired = false;
 
     currentTenant = {
       businessName: config.businessName || PUBLIC_BRAND_NAME,
       phone: config.phone || "",
       whatsapp: config.whatsapp || config.phone || "",
       email: config.email || "",
-      websiteLogo: config.websiteLogo || ROSHANI_LOGO,
-      logoUrl: config.websiteLogo || ROSHANI_LOGO,
+      websiteLogo: config.logoUrl || config.websiteLogo || ROSHANI_LOGO,
+      logoUrl: config.logoUrl || config.websiteLogo || ROSHANI_LOGO,
       ownerName: config.ownerName || "",
       uid: config.uid || ""
     };
@@ -299,6 +303,7 @@ async function resolveWebsiteTenant() {
     throw error;
   }
 }
+
 
 /* ================= WEBSITE BRANDING ================= */
 
