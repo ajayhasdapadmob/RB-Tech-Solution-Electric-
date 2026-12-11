@@ -240,59 +240,57 @@ function showExpiredWebsite() {
 
 /* ================= TENANT RESOLVER ================= */
 
+
 async function resolveWebsiteTenant() {
   try {
     currentTenantId = TENANT_ID;
     currentWebsiteMode = "customer";
 
-    const customerSnap = await getDoc(
-      doc(db, "customers", currentTenantId)
+    const publicRef = doc(
+      db,
+      "publicWebsites",
+      TENANT_ID
     );
 
-    if (!customerSnap.exists()) {
-      throw new Error("Customer account not found.");
+    const publicSnap = await getDoc(publicRef);
+
+    if (!publicSnap.exists()) {
+      throw new Error("Public website configuration not found.");
     }
 
-    const customerRecord = customerSnap.data();
+    const config = publicSnap.data();
 
-    if (customerRecord.status !== "active") {
-      throw new Error("Customer account is inactive.");
+    if (config.customerId !== TENANT_ID) {
+      throw new Error("Website customer verification failed.");
+    }
+
+    if (
+      config.active !== true ||
+      config.domainVerified !== true
+    ) {
+      throw new Error("Website is inactive or domain is not verified.");
+    }
+
+    const expiry = config.subscriptionExpiry;
+
+    if (!expiry || typeof expiry.toDate !== "function") {
+      throw new Error("Subscription expiry date is missing.");
+    }
+
+    if (expiry.toDate().getTime() <= Date.now()) {
+      return false;
     }
 
     currentTenant = {
-      businessName: PUBLIC_BRAND_NAME,
-
-      phone:
-        customerRecord.phone ||
-        "9663116089",
-
-      whatsapp:
-        customerRecord.phone ||
-        "9663116089",
-
-      email:
-        customerRecord.email ||
-        "",
-
-      websiteLogo:
-        ROSHANI_LOGO,
-
-      logoUrl:
-        ROSHANI_LOGO,
-
-      ownerName:
-        customerRecord.ownerName ||
-        "AJAY HASDA",
-
-      uid:
-        customerRecord.uid || ""
+      businessName: config.businessName || PUBLIC_BRAND_NAME,
+      phone: config.phone || "",
+      whatsapp: config.whatsapp || config.phone || "",
+      email: config.email || "",
+      websiteLogo: config.websiteLogo || ROSHANI_LOGO,
+      logoUrl: config.websiteLogo || ROSHANI_LOGO,
+      ownerName: config.ownerName || "",
+      uid: config.uid || ""
     };
-
-    const active = await checkWebsiteSubscription();
-
-    if (!active) {
-      return false;
-    }
 
     return true;
 
