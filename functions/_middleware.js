@@ -187,7 +187,7 @@ function blockedPage(message) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Website Temporarily Unavailable | RB Tech Solution</title>
+<title>Website Temporarily Unavailable | ROSHANI POWER SERVICES</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -217,7 +217,7 @@ p{color:#c9d8e3;line-height:1.7}
 </head>
 <body>
 <div class="card">
-  <div class="brand">RB TECH SOLUTION</div>
+  <div class="brand">ROSHANI POWER SERVICES</div>
   <h1>Website Temporarily Unavailable</h1>
   <p>${message}</p>
   <p>Please contact the website administrator for renewal assistance.</p>
