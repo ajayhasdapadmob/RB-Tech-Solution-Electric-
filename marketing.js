@@ -1327,13 +1327,14 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
+  
   // ROSHANI POWER SERVICES - GitHub Pages
   const isElectricalGitHubWebsite =
     hostname === "ajayhasdapadmob.github.io" &&
     pathname.startsWith("/rb-tech-solution-electric-/");
 
   if (isElectricalGitHubWebsite) {
-    marketingTenantId = "rbtechelectrical";
+    marketingTenantId = "roshanipowerservices";
     marketingWebsiteMode = "customer";
 
     console.log("Marketing tenant: ROSHANI POWER SERVICES");
