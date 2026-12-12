@@ -282,27 +282,27 @@ section:not(.hero-section)>.section-heading h2{letter-spacing:-.035em!important}
   }
 }
 
+
 /* =====================================
-   FIX: GALLERY SLIDER FULL VISIBILITY
+   ROSHANI GALLERY — CLEAR IMAGE FIX
 ===================================== */
 
 #galleryGrid {
+  display: block !important;
   width: 100% !important;
-  min-height: 250px !important;
-  overflow: visible !important;
+  min-height: 280px !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
 
 #galleryGrid .marketing-gallery-slider {
   width: 100% !important;
-  min-height: 250px !important;
-  overflow: visible !important;
+  min-height: 280px !important;
+  overflow: hidden !important;
 }
 
 #galleryGrid .marketing-gallery-viewport {
   width: 100% !important;
-  min-height: 250px !important;
   overflow: hidden !important;
 }
 
@@ -315,35 +315,48 @@ section:not(.hero-section)>.section-heading h2{letter-spacing:-.035em!important}
 
 #galleryGrid .marketing-item {
   flex-shrink: 0 !important;
-  min-height: 230px !important;
   height: auto !important;
+  min-height: 250px !important;
   opacity: 1 !important;
   visibility: visible !important;
+  filter: none !important;
   background: #ffffff !important;
   overflow: hidden !important;
 }
 
 #galleryGrid .marketing-item-media {
   width: 100% !important;
-  height: 220px !important;
+  height: 240px !important;
   overflow: hidden !important;
+  background: #ffffff !important;
 }
 
 #galleryGrid .marketing-item img,
 #galleryGrid .marketing-item video {
   display: block !important;
   width: 100% !important;
-  height: 220px !important;
+  height: 240px !important;
   max-width: 100% !important;
   object-fit: contain !important;
+  object-position: center !important;
   opacity: 1 !important;
   visibility: visible !important;
-  background: #f1f5f9 !important;
+  filter: none !important;
+  transform: none !important;
+  background: #ffffff !important;
 }
 
 #galleryGrid .marketing-item-body {
   display: block !important;
-  padding: 12px !important;
   opacity: 1 !important;
   visibility: visible !important;
+  padding: 12px !important;
+}
+
+@media(max-width:600px) {
+  #galleryGrid .marketing-item-media,
+  #galleryGrid .marketing-item img,
+  #galleryGrid .marketing-item video {
+    height: 220px !important;
+  }
 }
