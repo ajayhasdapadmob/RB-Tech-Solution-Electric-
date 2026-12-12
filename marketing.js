@@ -10,7 +10,7 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-console.log("RB Marketing JS Loaded Successfully");
+console.log("ROSHANI POWER SERVICES Marketing JS Loaded");
 
 /* =====================================
    CONFIGURATION
@@ -29,7 +29,7 @@ const SECTION_CONFIG = {
 const $ = id => document.getElementById(id);
 
 /* =====================================
-   TENANT / DOMAIN SETTINGS
+   TENANT SETTINGS
 ===================================== */
 
 let marketingTenantId = "";
@@ -45,7 +45,7 @@ const LEGACY_HOSTS = [
 ];
 
 /* =====================================
-   COMMON FUNCTIONS
+   COMMON HELPERS
 ===================================== */
 
 function escapeHTML(value = "") {
@@ -58,46 +58,6 @@ function escapeHTML(value = "") {
   })[char]);
 }
 
-/*
-  URL handling:
-  - Normal HTTP/HTTPS URL
-  - Markdown link
-  - URL inside quotes
-  - URL inside angle brackets
-*/
-
-function showUnavailableImage(img) {
-  if (!img || !img.parentNode || img.dataset.fallbackShown === "true") return;
-
-  img.dataset.fallbackShown = "true";
-
-  const placeholder = document.createElement("div");
-  placeholder.className = "marketing-image-unavailable";
-  placeholder.setAttribute("role", "img");
-  placeholder.setAttribute("aria-label", img.alt || "Image unavailable");
-  placeholder.textContent = "Image unavailable";
-
-  placeholder.style.width = img.style.width || "100%";
-  placeholder.style.height = img.style.height || "190px";
-  placeholder.style.minHeight = "120px";
-  placeholder.style.display = "grid";
-  placeholder.style.placeItems = "center";
-  placeholder.style.boxSizing = "border-box";
-  placeholder.style.padding = "12px";
-  placeholder.style.background = "#f1f5f3";
-  placeholder.style.color = "#64748b";
-  placeholder.style.fontSize = "14px";
-  placeholder.style.textAlign = "center";
-
-  img.replaceWith(placeholder);
-}
-
-function attachImageFallback(img) {
-  if (!img) return;
-  img.addEventListener("error", () => showUnavailableImage(img), { once: true });
-  if (img.complete && img.naturalWidth === 0) showUnavailableImage(img);
-}
-
 function safeURL(value) {
   try {
     if (value === null || value === undefined) return "";
@@ -106,7 +66,6 @@ function safeURL(value) {
 
     if (!raw) return "";
 
-    // Markdown link: [Image](https://example.com/image.jpg)
     const markdownMatch = raw.match(
       /\]\(\s*<?(https?:\/\/[^)\s>]+)>?\s*\)/i
     );
@@ -115,12 +74,10 @@ function safeURL(value) {
       raw = markdownMatch[1];
     }
 
-    // Remove surrounding quotes and brackets
     raw = raw
       .replace(/^[\s"'`<\[]+/, "")
       .replace(/[\s"'`\]>]+$/, "");
 
-    // URL must be absolute HTTP or HTTPS
     const url = new URL(raw);
 
     if (!["https:", "http:"].includes(url.protocol)) {
@@ -150,72 +107,223 @@ function formatDate(value) {
   });
 }
 
-function getText(item) {
+function getText(item = {}) {
   return item.description || item.content || "";
 }
 
+/* =====================================
+   MEDIA DETECTION
+===================================== */
+
+function isVideoURL(value) {
+  const url = safeURL(value);
+
+  if (!url) return false;
+
+  try {
+    const parsed = new URL(url);
+    const path = parsed.pathname.toLowerCase();
+
+    return (
+      /\.(mp4|webm|ogg|mov|m4v|m3u8)$/i.test(path) ||
+      /\/video\/upload\//i.test(path)
+    );
+
+  } catch {
+    return false;
+  }
+}
+
+function hasVideoMetadata(item = {}) {
+  const mime = String(
+    item.mimeType ||
+    item.fileType ||
+    item.mediaType ||
+    ""
+  ).toLowerCase();
+
+  return (
+    mime.startsWith("video/") ||
+    mime === "video"
+  );
+}
+
+function isVideoItem(item = {}) {
+  if (item.type === "videos") return true;
+
+  if (hasVideoMetadata(item)) return true;
+
+  return [
+    item.videoUrl,
+    item.video,
+    item.videoFileUrl,
+    item.mediaUrl,
+    item.fileUrl,
+    item.url
+  ].some(isVideoURL);
+}
+
 /*
-  IMPORTANT FIX:
-  हर image field को अलग-अलग validate किया जाता है।
-  किसी एक गलत URL के कारण बाकी सही URL skip नहीं होंगे।
+  Image URL:
+  Video URL को image की तरह इस्तेमाल नहीं करेगा।
 */
 
 function getImage(item = {}) {
-  const imageFields = [
+  const fields = [
     item.thumbnailUrl,
-    item.mediaUrl,
+    item.posterUrl,
     item.imageUrl,
     item.image,
     item.photo,
-    item.fileUrl,
     item.downloadURL,
     item.downloadUrl,
+    item.mediaUrl,
+    item.fileUrl,
     item.url
   ];
 
-  for (const value of imageFields) {
+  for (const value of fields) {
     const url = safeURL(value);
 
-    if (url) return url;
+    if (url && !isVideoURL(url)) {
+      return url;
+    }
   }
 
   return "";
 }
 
+/*
+  Video URL:
+  पहले video-specific fields चेक होंगे।
+  उसके बाद mediaUrl/fileUrl/url चेक होंगे।
+*/
+
 function getVideo(item = {}) {
-  return safeURL(
-    item.mediaUrl ||
-    item.videoUrl ||
-    item.fileUrl
+  const videoFields = [
+    item.videoUrl,
+    item.video,
+    item.videoFileUrl,
+    item.mediaUrl,
+    item.fileUrl,
+    item.url,
+    item.downloadURL,
+    item.downloadUrl
+  ];
+
+  for (const value of videoFields) {
+    const url = safeURL(value);
+
+    if (!url) continue;
+
+    if (isVideoURL(url)) {
+      return url;
+    }
+
+    // Videos section या explicit video metadata में
+    // mediaUrl को video URL माना जा सकता है।
+    if (
+      item.type === "videos" ||
+      hasVideoMetadata(item)
+    ) {
+      if (
+        value === item.videoUrl ||
+        value === item.video ||
+        value === item.videoFileUrl ||
+        value === item.mediaUrl ||
+        value === item.fileUrl
+      ) {
+        return url;
+      }
+    }
+  }
+
+  return "";
+}
+
+/* =====================================
+   IMAGE FALLBACK
+===================================== */
+
+function showUnavailableImage(img) {
+  if (
+    !img ||
+    !img.parentNode ||
+    img.dataset.fallbackShown === "true"
+  ) return;
+
+  img.dataset.fallbackShown = "true";
+
+  const placeholder = document.createElement("div");
+
+  placeholder.className = "marketing-image-unavailable";
+  placeholder.setAttribute("role", "img");
+  placeholder.setAttribute(
+    "aria-label",
+    img.alt || "Image unavailable"
   );
+
+  placeholder.textContent = "Image unavailable";
+
+  placeholder.style.width = "100%";
+  placeholder.style.height = img.style.height || "190px";
+  placeholder.style.minHeight = "120px";
+  placeholder.style.display = "grid";
+  placeholder.style.placeItems = "center";
+  placeholder.style.boxSizing = "border-box";
+  placeholder.style.padding = "12px";
+  placeholder.style.background = "#f1f5f3";
+  placeholder.style.color = "#64748b";
+  placeholder.style.fontSize = "14px";
+
+  img.replaceWith(placeholder);
+}
+
+function attachImageFallback(img) {
+  if (!img) return;
+
+  img.addEventListener(
+    "error",
+    () => showUnavailableImage(img),
+    { once: true }
+  );
+
+  if (img.complete && img.naturalWidth === 0) {
+    showUnavailableImage(img);
+  }
 }
 
 /* =====================================
    GALLERY DUPLICATE PROTECTION
 ===================================== */
 
-function getGalleryImageKey(item) {
-  const publicId = String(item?.publicId || "").trim();
+function getGalleryImageKey(item = {}) {
+  const publicId = String(item.publicId || "").trim();
 
   if (publicId) {
-    return "cloudinary:" + publicId.toLowerCase();
+    return (
+      (isVideoItem(item) ? "video:" : "image:") +
+      publicId.toLowerCase()
+    );
   }
 
-  // Use the same reliable image URL selector
-  const image = getImage(item);
+  const media = isVideoItem(item)
+    ? getVideo(item)
+    : getImage(item);
 
-  if (!image) return "";
+  if (!media) return "";
 
   try {
-    const url = new URL(image);
+    const url = new URL(media);
 
     return (
+      (isVideoItem(item) ? "video:" : "image:") +
       url.hostname.toLowerCase() +
       url.pathname.toLowerCase()
     );
 
   } catch {
-    return image.toLowerCase();
+    return media.toLowerCase();
   }
 }
 
@@ -226,7 +334,6 @@ function getUniqueGalleryItems(items = []) {
   items.forEach(item => {
     const key = getGalleryImageKey(item);
 
-    // No valid image URL: don't show an empty gallery card
     if (!key || seen.has(key)) return;
 
     seen.add(key);
@@ -256,9 +363,10 @@ function openMarketingViewer(html) {
   }
 
   content.innerHTML = html;
-  content.querySelectorAll("img").forEach(attachImageFallback);
-  viewer.classList.add("active");
 
+  content.querySelectorAll("img").forEach(attachImageFallback);
+
+  viewer.classList.add("active");
   document.body.style.overflow = "hidden";
 }
 
@@ -273,6 +381,9 @@ function closeMarketingViewer() {
     content.querySelectorAll("video").forEach(video => {
       video.pause();
       video.removeAttribute("src");
+      video.querySelectorAll("source").forEach(source => {
+        source.removeAttribute("src");
+      });
       video.load();
     });
 
@@ -283,7 +394,7 @@ function closeMarketingViewer() {
 }
 
 /* =====================================
-   SHOW ARTICLE
+   ARTICLE VIEWER
 ===================================== */
 
 function showArticle(item) {
@@ -315,7 +426,7 @@ function showArticle(item) {
 }
 
 /* =====================================
-   SHOW GALLERY IMAGE
+   IMAGE VIEWER
 ===================================== */
 
 function showImage(item) {
@@ -347,13 +458,16 @@ function showImage(item) {
 }
 
 /* =====================================
-   SHOW VIDEO
+   VIDEO VIEWER
 ===================================== */
 
 function showVideo(item) {
   const video = getVideo(item);
 
-  if (!video) return;
+  if (!video) {
+    console.warn("Gallery video URL missing:", item);
+    return;
+  }
 
   const title = escapeHTML(item.title || "Video");
   const poster = getImage(item);
@@ -365,6 +479,7 @@ function showVideo(item) {
       controls
       autoplay
       playsinline
+      preload="metadata"
       ${
         poster
           ? `poster="${escapeHTML(poster)}"`
@@ -373,6 +488,7 @@ function showVideo(item) {
       style="width:100%;max-height:75vh;background:#000">
 
       <source src="${escapeHTML(video)}">
+
       Your browser does not support video playback.
     </video>
 
@@ -391,7 +507,13 @@ function showVideo(item) {
 function createCard(item, type, index) {
   const title = escapeHTML(item.title || "Untitled");
   const description = escapeHTML(getText(item));
+
   const image = getImage(item);
+  const videoURL = getVideo(item);
+
+  const isVideo =
+    type === "videos" ||
+    (type === "gallery" && isVideoItem(item));
 
   const card = document.createElement("article");
 
@@ -405,30 +527,32 @@ function createCard(item, type, index) {
 
   let mediaHTML = "";
 
-  if (type === "videos") {
-    const videoURL = getVideo(item);
-
+  if (isVideo) {
     mediaHTML = videoURL
       ? `
         <video
-          src="${escapeHTML(videoURL)}"
+          controls
+          muted
+          playsinline
+          preload="none"
           ${
             image
               ? `poster="${escapeHTML(image)}"`
               : ""
           }
-          autoplay
-          muted
-          loop
-          playsinline
-          webkit-playsinline
-          preload="metadata"
-          disablepictureinpicture
-          style="width:100%;height:190px;object-fit:cover;background:#000">
+          style="
+            width:100%;
+            height:220px;
+            object-fit:contain;
+            display:block;
+            background:#000;
+          ">
+          <source src="${escapeHTML(videoURL)}">
+          Your browser does not support video playback.
         </video>
       `
       : `
-        <div style="height:190px;display:grid;place-items:center;background:#edf5ee">
+        <div class="marketing-video-unavailable">
           Video unavailable
         </div>
       `;
@@ -439,7 +563,14 @@ function createCard(item, type, index) {
         src="${escapeHTML(image)}"
         alt="${title}"
         loading="lazy"
-        style="width:100%;height:190px;object-fit:cover;display:block">
+        decoding="async"
+        style="
+          width:100%;
+          height:220px;
+          object-fit:contain;
+          display:block;
+          background:#f5f5f5;
+        ">
     `;
   }
 
@@ -447,9 +578,9 @@ function createCard(item, type, index) {
 
   if (type === "brochures") {
     const fileURL = safeURL(
+      item.pdfUrl ||
       item.mediaUrl ||
-      item.fileUrl ||
-      item.pdfUrl
+      item.fileUrl
     );
 
     actionHTML = fileURL
@@ -457,7 +588,7 @@ function createCard(item, type, index) {
         <a
           href="${escapeHTML(fileURL)}"
           target="_blank"
-          rel="noopener">
+          rel="noopener noreferrer">
           View / Download PDF
         </a>
       `
@@ -465,13 +596,15 @@ function createCard(item, type, index) {
   }
 
   card.innerHTML = `
-    ${mediaHTML}
+    <div class="marketing-item-media">
+      ${mediaHTML}
+    </div>
 
     <div class="marketing-item-body">
       <h3>${title}</h3>
 
       ${
-        type !== "videos" && description
+        description && !isVideo
           ? `
             <p>
               ${
@@ -488,27 +621,9 @@ function createCard(item, type, index) {
     </div>
   `;
 
-  // Video autoplay
-  if (type === "videos") {
-    const video = card.querySelector("video");
-
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    }
-  }
-
-  // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
+
   if (photo) {
-    photo.style.cursor = "pointer";
     attachImageFallback(photo);
   }
 
@@ -517,6 +632,7 @@ function createCard(item, type, index) {
 
 /* =====================================
    GALLERY SLIDER
+   PHOTOS + VIDEOS
 ===================================== */
 
 function renderGallerySlider(grid, items) {
@@ -525,30 +641,29 @@ function renderGallerySlider(grid, items) {
   const uniqueGallery = getUniqueGalleryItems(items);
 
   if (!uniqueGallery.length) {
-    console.log("No valid Gallery images found");
+    console.log("No valid Gallery media found");
     return;
   }
 
   const slider = document.createElement("div");
   slider.className = "marketing-gallery-slider";
 
-  slider.style.position = "relative";
-  slider.style.width = "100%";
-
   const viewport = document.createElement("div");
   viewport.className = "marketing-gallery-viewport";
-
-  viewport.style.width = "100%";
-  viewport.style.overflow = "hidden";
 
   const track = document.createElement("div");
   track.className = "marketing-gallery-track";
 
+  slider.style.position = "relative";
+  slider.style.width = "100%";
+
+  viewport.style.width = "100%";
+  viewport.style.overflow = "hidden";
+
   track.style.display = "flex";
   track.style.gap = "20px";
   track.style.width = "100%";
-  track.style.transition = "transform 0.6s ease";
-  track.style.willChange = "transform";
+  track.style.transition = "transform 0.5s ease";
 
   viewport.appendChild(track);
   slider.appendChild(viewport);
@@ -560,33 +675,15 @@ function renderGallerySlider(grid, items) {
     card.style.boxSizing = "border-box";
     card.style.minWidth = "0";
     card.style.overflow = "hidden";
+    card.style.background = "#fff";
 
-    const photo = card.querySelector("img");
-
-card.style.display = "block";
-card.style.visibility = "visible";
-card.style.opacity = "1";
-card.style.background = "#ffffff";
-card.style.minHeight = "230px";
-
-if (photo) {
-  photo.style.width = "100%";
-  photo.style.height = "190px";
-  photo.style.objectFit = "contain";
-  photo.style.display = "block";
-  photo.style.visibility = "visible";
-  photo.style.opacity = "1";
-  photo.style.background = "#f5f5f5";
-  photo.style.cursor = "pointer";
-
-  attachImageFallback(photo);
-}
     return card;
   });
 
   let visibleCount = 3;
   let position = 0;
   let timer = null;
+  let resizeTimer = null;
 
   const gap = 20;
 
@@ -594,13 +691,13 @@ if (photo) {
   left.type = "button";
   left.className = "marketing-arrow marketing-left";
   left.textContent = "❮";
-  left.setAttribute("aria-label", "Previous photo");
+  left.setAttribute("aria-label", "Previous media");
 
   const right = document.createElement("button");
   right.type = "button";
   right.className = "marketing-arrow marketing-right";
   right.textContent = "❯";
-  right.setAttribute("aria-label", "Next photo");
+  right.setAttribute("aria-label", "Next media");
 
   [left, right].forEach(button => {
     button.style.position = "absolute";
@@ -634,13 +731,8 @@ if (photo) {
 
     position += direction;
 
-    if (position >= cards.length) {
-      position = 0;
-    }
-
-    if (position < 0) {
-      position = cards.length - 1;
-    }
+    if (position >= cards.length) position = 0;
+    if (position < 0) position = cards.length - 1;
 
     const cardWidth = cards[0].offsetWidth + gap;
 
@@ -653,9 +745,7 @@ if (photo) {
 
     if (cards.length <= visibleCount) return;
 
-    timer = setInterval(() => {
-      move(1);
-    }, 3000);
+    timer = setInterval(() => move(1), 4000);
   }
 
   function rebuild() {
@@ -690,7 +780,7 @@ if (photo) {
     track.style.transform = "translate3d(0,0,0)";
 
     requestAnimationFrame(() => {
-      track.style.transition = "transform 0.6s ease";
+      track.style.transition = "transform 0.5s ease";
     });
 
     const canMove = cards.length > visibleCount;
@@ -708,7 +798,7 @@ if (photo) {
   slider.addEventListener("mouseleave", startAuto);
 
   track.addEventListener("click", event => {
-    if (event.target.closest("a, button")) return;
+    if (event.target.closest("a, button, video")) return;
 
     const card = event.target.closest(".marketing-item");
 
@@ -717,10 +807,14 @@ if (photo) {
     const index = Number(card.dataset.marketingIndex);
     const item = uniqueGallery[index];
 
-    if (item) showImage(item);
-  });
+    if (!item) return;
 
-  let resizeTimer = null;
+    if (isVideoItem(item)) {
+      showVideo(item);
+    } else {
+      showImage(item);
+    }
+  });
 
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -730,14 +824,60 @@ if (photo) {
   requestAnimationFrame(rebuild);
 
   console.log(
-    "Gallery slider initialized:",
+    "Gallery initialized:",
     uniqueGallery.length,
-    "unique photos"
+    "photos/videos"
   );
 }
 
 /* =====================================
-   OTHER SECTION SLIDER
+   VIDEOS SECTION
+   STATIC GRID - NO AUTOPLAY
+===================================== */
+
+function renderVideoGrid(grid, items) {
+  grid.innerHTML = "";
+
+  const validVideos = items.filter(item => {
+    return Boolean(getVideo(item));
+  });
+
+  if (!validVideos.length) {
+    console.log("No valid Videos found");
+    return;
+  }
+
+  const container = document.createElement("div");
+
+  container.className = "marketing-video-grid";
+
+  container.style.display = "grid";
+  container.style.gridTemplateColumns =
+    "repeat(auto-fit,minmax(min(100%,280px),1fr))";
+  container.style.gap = "22px";
+  container.style.width = "100%";
+
+  validVideos.forEach((item, index) => {
+    const card = createCard(item, "videos", index);
+
+    card.style.width = "100%";
+    card.style.minWidth = "0";
+
+    container.appendChild(card);
+  });
+
+  grid.appendChild(container);
+
+  console.log(
+    "Videos grid initialized:",
+    validVideos.length,
+    "videos"
+  );
+}
+
+/* =====================================
+   NORMAL CONTENT SLIDER
+   NEWS / BROCHURES / PRINT PRESS
 ===================================== */
 
 function renderNormalSlider(grid, type, items) {
@@ -759,7 +899,6 @@ function renderNormalSlider(grid, type, items) {
 
   track.style.display = "flex";
   track.style.width = "max-content";
-  track.style.willChange = "transform";
 
   const group1 = document.createElement("div");
   group1.className = "marketing-slider-group";
@@ -775,6 +914,7 @@ function renderNormalSlider(grid, type, items) {
 
   function fillGroup(group) {
     let index = 0;
+
     const targetWidth = Math.max(
       viewport.clientWidth + 300,
       900
@@ -794,7 +934,7 @@ function renderNormalSlider(grid, type, items) {
 
       index++;
 
-      if (index > 500) break;
+      if (index > 100) break;
     }
   }
 
@@ -803,21 +943,8 @@ function renderNormalSlider(grid, type, items) {
   const group2 = group1.cloneNode(true);
   group2.setAttribute("aria-hidden", "true");
 
+  // Cloned cards do not contain active video players.
   track.appendChild(group2);
-
-  function playAllVideos() {
-    track.querySelectorAll("video").forEach(video => {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    });
-  }
 
   const left = document.createElement("button");
   left.className = "marketing-arrow marketing-left";
@@ -880,6 +1007,7 @@ function renderNormalSlider(grid, type, items) {
 
     paused = false;
     lastTime = 0;
+
     frameId = requestAnimationFrame(animate);
   }
 
@@ -897,9 +1025,7 @@ function renderNormalSlider(grid, type, items) {
 
     if (!card || !groupWidth) return;
 
-    const gap = parseFloat(
-      getComputedStyle(group1).columnGap
-    ) || 20;
+    const gap = 20;
 
     position += direction * (card.offsetWidth + gap);
 
@@ -917,38 +1043,33 @@ function renderNormalSlider(grid, type, items) {
   slider.addEventListener("mouseleave", startSlider);
 
   track.addEventListener("click", event => {
+    if (event.target.closest("a, button, video")) return;
+
     const card = event.target.closest(".marketing-item");
 
     if (!card) return;
-
-    const clickedImage = event.target.closest("img");
-
-    if (!clickedImage) return;
 
     const index = Number(card.dataset.marketingIndex);
     const item = items[index];
 
     if (!item) return;
 
-    if (type === "companyNews" || type === "printPress") {
+    if (
+      type === "companyNews" ||
+      type === "printPress"
+    ) {
       showArticle(item);
-    }
-
-    if (type === "videos") {
-      showVideo(item);
     }
   });
 
   requestAnimationFrame(() => {
     measureSlider();
-    playAllVideos();
     startSlider();
   });
 
   window.addEventListener("resize", () => {
     stopSlider();
     measureSlider();
-    playAllVideos();
     startSlider();
   });
 }
@@ -998,13 +1119,18 @@ function renderSection(type, items) {
     return;
   }
 
+  if (type === "videos") {
+    renderVideoGrid(grid, filtered);
+    return;
+  }
+
   renderNormalSlider(grid, type, filtered);
 }
 
 /* =====================================
    HOMEPAGE HERO SLIDER
+   IMAGES ONLY - NO VIDEO BUFFERING
 ===================================== */
-
 
 function renderHeroSlider(items) {
   const slider = $("heroMarketingSlider");
@@ -1014,24 +1140,25 @@ function renderHeroSlider(items) {
     return;
   }
 
+  // Hero में केवल images दिखाई जाएंगी।
+  // Gallery और Videos sections अलग से render होंगे।
   const mediaItems = items.filter(item => {
     if (item.active !== true) return false;
 
-    if (item.type === "videos") {
-      return Boolean(getVideo(item));
-    }
-
     if (
-      ["companyNews", "gallery", "printPress"].includes(item.type)
+      !["companyNews", "gallery", "printPress"].includes(item.type)
     ) {
-      return Boolean(getImage(item));
+      return false;
     }
 
-    return false;
+    if (isVideoItem(item)) return false;
+
+    return Boolean(getImage(item));
   });
 
   if (!mediaItems.length) {
-    console.log("No homepage hero media available");
+    slider.innerHTML = "";
+    console.log("No homepage hero images available");
     return;
   }
 
@@ -1057,77 +1184,36 @@ function renderHeroSlider(items) {
     slide.style.alignItems = "center";
     slide.style.justifyContent = "center";
 
-    if (item.type === "videos") {
-      const video = document.createElement("video");
+    const img = document.createElement("img");
 
-      video.src = getVideo(item);
-      video.muted = true;
-      video.defaultMuted = true;
-      video.autoplay = true;
-      video.loop = false;
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = "metadata";
+    img.src = getImage(item);
 
-      video.style.width = "100%";
-      video.style.height = "100%";
-      video.style.maxWidth = "100%";
-      video.style.maxHeight = "100%";
-      video.style.objectFit = "contain";
-      video.style.objectPosition = "center";
-      video.style.background = "#000";
+    img.alt = item.title || "ROSHANI POWER SERVICES";
 
-      const poster = getImage(item);
+    img.loading = index === 0 ? "eager" : "lazy";
+    img.decoding = "async";
 
-      if (poster) video.poster = poster;
+    img.style.display = "block";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.maxWidth = "100%";
+    img.style.maxHeight = "100%";
+    img.style.objectFit = "contain";
+    img.style.objectPosition = "center";
+    img.style.flexShrink = "0";
 
-      video.addEventListener("error", () => {
-        console.error("Hero video loading failed:", item.title);
+    attachImageFallback(img);
 
-        if (slides[currentIndex] === slide) {
-          clearTimeout(autoSlideTimer);
-          autoSlideTimer = setTimeout(nextSlide, 5000);
-        }
-      });
-
-      video.addEventListener("ended", () => {
-        if (slides[currentIndex] === slide) {
-          nextSlide();
-        }
-      });
-
-      slide.appendChild(video);
-
-    } else {
-      const img = document.createElement("img");
-
-      img.src = getImage(item);
-
-      img.alt = item.title ||
-        (marketingWebsiteMode === "customer"
-          ? "ROSHANI POWER SERVICES"
-          : "ROSHANI POWER SERVICES");
-
-      img.loading = index === 0 ? "eager" : "lazy";
-
-      // SHOW COMPLETE IMAGE WITHOUT CROPPING
-      img.style.display = "block";
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.maxWidth = "100%";
-      img.style.maxHeight = "100%";
-      img.style.objectFit = "contain";
-      img.style.objectPosition = "center center";
-      img.style.flexShrink = "0";
-
-      attachImageFallback(img);
-
-      slide.appendChild(img);
-    }
-
+    slide.appendChild(img);
     slider.appendChild(slide);
+
     slides.push(slide);
   });
+
+  if (slides.length <= 1) {
+    slides[0].classList.add("active");
+    return;
+  }
 
   const previous = document.createElement("button");
 
@@ -1176,34 +1262,13 @@ function renderHeroSlider(items) {
 
     slides.forEach((slide, i) => {
       slide.classList.toggle("active", i === currentIndex);
-
-      const video = slide.querySelector("video");
-
-      if (!video) return;
-
-      if (i === currentIndex) {
-        video.currentTime = 0;
-
-        video.play().catch(error => {
-          console.error("Hero video play issue:", error);
-        });
-
-      } else {
-        video.pause();
-        video.currentTime = 0;
-      }
     });
 
     dotButtons.forEach((dot, i) => {
       dot.classList.toggle("active", i === currentIndex);
     });
 
-    const activeVideo =
-      slides[currentIndex].querySelector("video");
-
-    if (!activeVideo && slides.length > 1) {
-      autoSlideTimer = setTimeout(nextSlide, 5000);
-    }
+    autoSlideTimer = setTimeout(nextSlide, 5000);
   }
 
   function nextSlide() {
@@ -1220,12 +1285,6 @@ function renderHeroSlider(items) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       clearTimeout(autoSlideTimer);
-
-      const video =
-        slides[currentIndex]?.querySelector("video");
-
-      if (video) video.pause();
-
     } else {
       showSlide(currentIndex);
     }
@@ -1234,14 +1293,13 @@ function renderHeroSlider(items) {
   showSlide(0);
 
   console.log(
-    "Homepage hero slider initialized:",
-    mediaItems.length,
-    "items"
+    "Homepage hero image slider initialized:",
+    mediaItems.length
   );
 }
 
 /* =====================================
-   CONVERT OLD RB PRODUCTS TO GALLERY
+   OLD PRODUCT TO GALLERY
 ===================================== */
 
 function convertOldProductToGallery(product) {
@@ -1251,7 +1309,6 @@ function convertOldProductToGallery(product) {
 
   return {
     id: "website-product-" + product.id,
-
     type: "gallery",
     active: true,
 
@@ -1264,7 +1321,6 @@ function convertOldProductToGallery(product) {
     description: product.description || "",
 
     mediaUrl: image,
-
     publicId: product.publicId || "",
 
     productSource: "website",
@@ -1275,7 +1331,7 @@ function convertOldProductToGallery(product) {
 }
 
 /* =====================================
-   CONVERT CUSTOMER PRODUCTS TO GALLERY
+   CUSTOMER PRODUCT TO GALLERY
 ===================================== */
 
 function convertCustomerProductToGallery(product) {
@@ -1285,7 +1341,6 @@ function convertCustomerProductToGallery(product) {
 
   return {
     id: "customer-product-" + product.id,
-
     type: "gallery",
     active: true,
 
@@ -1298,7 +1353,6 @@ function convertCustomerProductToGallery(product) {
     description: product.description || "",
 
     mediaUrl: image,
-
     publicId: product.publicId || "",
 
     productSource: "customer",
@@ -1312,9 +1366,7 @@ function convertCustomerProductToGallery(product) {
 
 /* =====================================
    RESOLVE CURRENT WEBSITE TENANT
-   PUBLIC DOMAIN MAPPING
 ===================================== */
-
 
 async function resolveMarketingTenant() {
   const hostname = location.hostname
@@ -1327,8 +1379,7 @@ async function resolveMarketingTenant() {
   marketingTenantUid = "";
   marketingWebsiteMode = "blocked";
 
-  
-  // ROSHANI POWER SERVICES - GitHub Pages
+  // ROSHANI POWER SERVICES GitHub Pages
   const isElectricalGitHubWebsite =
     hostname === "ajayhasdapadmob.github.io" &&
     pathname.startsWith("/rb-tech-solution-electric-/");
@@ -1343,7 +1394,7 @@ async function resolveMarketingTenant() {
     return true;
   }
 
-  // Existing legacy RB Tech Solution website
+  // Existing legacy RB Tech website
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
     hostname === "rb-tech-solution-camera-pluse-pages.pages.dev" ||
@@ -1358,7 +1409,7 @@ async function resolveMarketingTenant() {
     marketingWebsiteMode = "legacy";
     marketingTenantId = "customer1";
 
-    console.log("Marketing tenant: ROSHANI POWER SERVICES");
+    console.log("Marketing tenant: customer1");
     return true;
   }
 
@@ -1406,6 +1457,7 @@ async function resolveMarketingTenant() {
     marketingWebsiteMode = "customer";
 
     console.log("Marketing tenant:", marketingTenantId);
+
     return true;
 
   } catch (error) {
@@ -1454,7 +1506,7 @@ async function loadMarketingContent() {
     let customerProducts = [];
 
     /* =====================================
-       ROSHANI POWER SERVICES - WEBSITE
+       LEGACY WEBSITE
        customerId = customer1
     ===================================== */
 
@@ -1468,7 +1520,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // Old RB Tech products
         getDocs(
           query(
             collection(db, "products"),
@@ -1476,7 +1527,6 @@ async function loadMarketingContent() {
           )
         ),
 
-        // RB customer products
         getDocs(
           query(
             collection(db, "customerProducts"),
@@ -1491,12 +1541,8 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB marketing error:",
-          results[0].reason
-        );
+        console.error("Legacy marketing error:", results[0].reason);
       }
 
       if (results[1].status === "fulfilled") {
@@ -1504,12 +1550,8 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB old products error:",
-          results[1].reason
-        );
+        console.error("Legacy products error:", results[1].reason);
       }
 
       if (results[2].status === "fulfilled") {
@@ -1517,17 +1559,13 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "RB customer products error:",
-          results[2].reason
-        );
+        console.error("Legacy customer products error:", results[2].reason);
       }
     }
 
     /* =====================================
-       INTELLO / OTHER CUSTOMER WEBSITE
+       ROSHANI / OTHER CUSTOMER WEBSITE
        Only current customer ID
     ===================================== */
 
@@ -1555,12 +1593,8 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "Customer marketing error:",
-          results[0].reason
-        );
+        console.error("Customer marketing error:", results[0].reason);
       }
 
       if (results[1].status === "fulfilled") {
@@ -1568,15 +1602,11 @@ async function loadMarketingContent() {
           id: d.id,
           ...d.data()
         }));
-
       } else {
-        console.error(
-          "Customer products error:",
-          results[1].reason
-        );
+        console.error("Customer products error:", results[1].reason);
       }
 
-      // Never load RB old products on a customer website
+      // Customer website पर पुराने RB products नहीं लोड होंगे।
       oldProducts = [];
     }
 
@@ -1599,13 +1629,13 @@ async function loadMarketingContent() {
     ];
 
     /* =====================================
-       HOMEPAGE TOP SLIDER
+       HERO
     ===================================== */
 
     renderHeroSlider(allMarketingItems);
 
     /* =====================================
-       RENDER ALL SECTIONS
+       ALL MARKETING SECTIONS
     ===================================== */
 
     Object.keys(SECTION_CONFIG).forEach(type => {
@@ -1623,15 +1653,8 @@ async function loadMarketingContent() {
     console.log("Old products:", oldProducts.length);
     console.log("Customer products:", customerProducts.length);
 
-    console.log(
-      "Old product gallery:",
-      oldProductGallery.length
-    );
-
-    console.log(
-      "Customer product gallery:",
-      customerProductGallery.length
-    );
+    console.log("Old product gallery:", oldProductGallery.length);
+    console.log("Customer product gallery:", customerProductGallery.length);
 
     const finalGallery = getUniqueGalleryItems(
       allMarketingItems.filter(item =>
@@ -1640,22 +1663,24 @@ async function loadMarketingContent() {
       )
     );
 
+    console.log("Final unique Gallery media:", finalGallery.length);
+
     console.log(
-      "Final unique Gallery photos:",
-      finalGallery.length
+      "Gallery videos:",
+      finalGallery.filter(isVideoItem).length
     );
 
     console.log(
-      "Hero media items:",
+      "Gallery photos:",
+      finalGallery.filter(item => !isVideoItem(item)).length
+    );
+
+    console.log(
+      "Videos section:",
       allMarketingItems.filter(item =>
+        item.type === "videos" &&
         item.active === true &&
-        (
-          item.type === "videos" ||
-          (
-            ["companyNews", "gallery", "printPress"].includes(item.type) &&
-            Boolean(getImage(item))
-          )
-        )
+        Boolean(getVideo(item))
       ).length
     );
 
