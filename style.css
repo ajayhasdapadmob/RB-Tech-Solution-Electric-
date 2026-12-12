@@ -2227,3 +2227,211 @@ transform: translateX(-50%) !important;
     padding: 8px;
   }
 }
+
+/* =========================================
+   ROSHANI - VISUAL CLARITY & WHITE THEME FIX
+   Add at the VERY END of style.css
+========================================= */
+
+/* WHITE HEADER + BLACK NAVIGATION */
+body .site-header {
+  background: #ffffff !important;
+  box-shadow: 0 3px 15px rgba(0,0,0,.09) !important;
+}
+
+body .top-strip {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+body .top-strip a {
+  color: #000000 !important;
+}
+
+body .site-header #mainNav > a,
+body .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+body .site-header #mainNav > a:hover,
+body .site-header #mainNav > .nav-dropdown > .dropdown-toggle:hover {
+  color: #087fbd !important;
+  -webkit-text-fill-color: #087fbd !important;
+}
+
+body .site-header .header-inner {
+  transform: none !important;
+}
+
+body .site-header .mega-menu,
+body .site-header .dropdown-menu {
+  background: #ffffff !important;
+}
+
+/* LOGO */
+body #siteBrandLogo {
+  width: 250px !important;
+  height: 90px !important;
+  object-fit: contain !important;
+}
+
+/* WHITE HERO SLIDER */
+body #home.hero-section {
+  background: #ffffff !important;
+}
+
+body #heroMarketingSlider {
+  background: #ffffff !important;
+}
+
+body #heroMarketingSlider .hero-marketing-slide {
+  background: #ffffff !important;
+}
+
+body #heroMarketingSlider .hero-marketing-slide img,
+body #heroMarketingSlider .hero-marketing-slide video,
+body #heroMarketingSlider > .hero-static-image {
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #ffffff !important;
+  filter: none !important;
+  opacity: 1;
+}
+
+/* BLACK SLIDER ARROWS */
+body .hero-marketing-arrow,
+body .marketing-arrow {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #222222 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+body .hero-marketing-arrow:hover,
+body .marketing-arrow:hover {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* BLACK SLIDER DOTS */
+body .hero-marketing-dot {
+  background: #777777 !important;
+  border: 1px solid #222222 !important;
+}
+
+body .hero-marketing-dot.active {
+  background: #000000 !important;
+}
+
+/* LARGER SECTION HEADINGS */
+body .section-heading h2 {
+  font-size: clamp(28px, 3vw, 38px) !important;
+  font-weight: 800 !important;
+  color: #071b2b !important;
+}
+
+body .section-heading p {
+  font-size: 17px !important;
+  line-height: 1.7 !important;
+}
+
+/* BIGGER PRODUCT CARDS */
+body #productGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 25px !important;
+}
+
+body #productGrid .product-card,
+body #trendingGrid .product-card {
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08) !important;
+}
+
+body #productGrid .product-image {
+  height: 235px !important;
+  background: #ffffff !important;
+}
+
+body #productGrid .product-info h3 {
+  font-size: 18px !important;
+  line-height: 1.5 !important;
+}
+
+/* BIGGER CATEGORY CARDS */
+body .category-card {
+  min-height: 150px !important;
+  padding: 25px 15px !important;
+  background: #ffffff !important;
+  border-radius: 13px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.05);
+}
+
+body .category-card h3 {
+  font-size: 15px !important;
+}
+
+/* MARKETING CARDS */
+body #marketing .marketing-grid,
+body #marketing .news-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  gap: 22px !important;
+}
+
+body #marketing .marketing-item {
+  background: #ffffff !important;
+  border-radius: 13px !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08) !important;
+}
+
+body #marketing .marketing-item img,
+body #marketing .marketing-item video {
+  filter: none !important;
+}
+
+/* CLEAN, SHARP TEXT */
+body h1,
+body h2,
+body h3,
+body p,
+body a {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  body #siteBrandLogo {
+    width: 190px !important;
+    height: 70px !important;
+  }
+
+  body .site-header #mainNav {
+    background: #ffffff !important;
+  }
+
+  body .site-header #mainNav > a,
+  body .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+    color: #000000 !important;
+    font-size: 15px !important;
+    text-shadow: none !important;
+  }
+
+  body #productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 13px !important;
+  }
+
+  body #productGrid .product-image {
+    height: 165px !important;
+  }
+
+  body #marketing .marketing-grid,
+  body #marketing .news-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
