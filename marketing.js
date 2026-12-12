@@ -1127,9 +1127,10 @@ function renderSection(type, items) {
   renderNormalSlider(grid, type, filtered);
 }
 
+
 /* =====================================
    HOMEPAGE HERO SLIDER
-   IMAGES ONLY - NO VIDEO BUFFERING
+   ALL SECTIONS IMAGES - NO VIDEOS
 ===================================== */
 
 function renderHeroSlider(items) {
@@ -1140,31 +1141,34 @@ function renderHeroSlider(items) {
     return;
   }
 
-  // Hero में केवल images दिखाई जाएंगी।
-  // Gallery और Videos sections अलग से render होंगे।
-  const mediaItems = items.filter(item => {
+  // किसी भी section की active image शामिल होगी।
+  // Products, News, Gallery, Brochures,
+  // Print & Press और भविष्य के दूसरे sections भी।
+
+  const allImages = items.filter(item => {
     if (item.active !== true) return false;
 
-    if (
-      !["companyNews", "gallery", "printPress"].includes(item.type)
-    ) {
-      return false;
-    }
-
+    // Videos Hero Slider में नहीं चलेंगे।
     if (isVideoItem(item)) return false;
 
+    // केवल valid image URL शामिल होगी।
     return Boolean(getImage(item));
   });
 
+  // Duplicate images हटाएँ।
+  const mediaItems = getUniqueGalleryItems(allImages);
+
+  slider.innerHTML = "";
+
   if (!mediaItems.length) {
-    slider.innerHTML = "";
     console.log("No homepage hero images available");
     return;
   }
 
-  slider.innerHTML = "";
-
-  slider.style.position = "relative";
+  slider.style.position = "absolute";
+  slider.style.inset = "0";
+  slider.style.width = "100%";
+  slider.style.height = "100%";
   slider.style.overflow = "hidden";
 
   let currentIndex = 0;
@@ -1176,13 +1180,6 @@ function renderHeroSlider(items) {
     const slide = document.createElement("div");
 
     slide.className = "hero-marketing-slide";
-
-    slide.style.width = "100%";
-    slide.style.height = "100%";
-    slide.style.overflow = "hidden";
-    slide.style.display = "flex";
-    slide.style.alignItems = "center";
-    slide.style.justifyContent = "center";
 
     const img = document.createElement("img");
 
@@ -1200,7 +1197,7 @@ function renderHeroSlider(items) {
     img.style.maxHeight = "100%";
     img.style.objectFit = "contain";
     img.style.objectPosition = "center";
-    img.style.flexShrink = "0";
+    img.style.opacity = "1";
 
     attachImageFallback(img);
 
@@ -1210,7 +1207,8 @@ function renderHeroSlider(items) {
     slides.push(slide);
   });
 
-  if (slides.length <= 1) {
+  // केवल एक image होने पर भी वह दिखाई देगी।
+  if (slides.length === 1) {
     slides[0].classList.add("active");
     return;
   }
@@ -1232,6 +1230,7 @@ function renderHeroSlider(items) {
   next.setAttribute("aria-label", "Next slide");
 
   const dots = document.createElement("div");
+
   dots.className = "hero-marketing-dots";
 
   const dotButtons = slides.map((slide, index) => {
@@ -1293,8 +1292,9 @@ function renderHeroSlider(items) {
   showSlide(0);
 
   console.log(
-    "Homepage hero image slider initialized:",
-    mediaItems.length
+    "Homepage hero slider initialized:",
+    mediaItems.length,
+    "unique images from all sections"
   );
 }
 
