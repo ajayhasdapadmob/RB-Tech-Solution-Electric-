@@ -191,3 +191,93 @@ section:not(.hero-section)>.section-heading h2{letter-spacing:-.035em!important}
  .footer-grid{grid-template-columns:1fr!important;gap:24px!important}
  .newsletter-section{padding:56px 18px!important}
 }
+
+/* =====================================
+   ROSHANI MARKETING MEDIA FIX
+===================================== */
+
+/* Hide only the static hero logo */
+.hero-marketing-slider > .hero-static-image {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Gallery and Videos sections */
+#galleryGrid,
+#videosGrid {
+  display: block !important;
+  width: 100%;
+  min-height: 100px;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Gallery cards */
+#galleryGrid .marketing-item,
+#videosGrid .marketing-item {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+/* Gallery photos */
+#galleryGrid .marketing-item img {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  background: #f5f5f5;
+}
+
+/* Gallery videos and Videos section */
+#galleryGrid .marketing-item video,
+#videosGrid .marketing-item video {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  display: block;
+  background: #000000;
+}
+
+/* Video unavailable message */
+.marketing-video-unavailable {
+  height: 220px;
+  display: grid;
+  place-items: center;
+  background: #edf2f7;
+  color: #64748b;
+  border-radius: 8px;
+}
+
+/* Marketing media wrapper */
+.marketing-item-media {
+  width: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+/* Video grid */
+.marketing-video-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 22px;
+  width: 100%;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  #galleryGrid .marketing-item img,
+  #galleryGrid .marketing-item video,
+  #videosGrid .marketing-item video {
+    height: 200px;
+  }
+
+  .marketing-video-grid {
+    grid-template-columns: 1fr;
+  }
+}
