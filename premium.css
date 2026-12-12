@@ -360,3 +360,56 @@ section:not(.hero-section)>.section-heading h2{letter-spacing:-.035em!important}
     height: 220px !important;
   }
 }
+
+/* =====================================
+   ROSHANI HERO SLIDER — FULL VISIBILITY
+===================================== */
+
+/* पुराने static hero logo को छिपाएं */
+.hero-marketing-slider > .hero-static-image {
+  display: none !important;
+}
+
+/* Dynamic hero slides */
+.hero-marketing-slider .hero-marketing-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.6s ease !important;
+  pointer-events: none !important;
+}
+
+/* केवल active slide दिखे */
+.hero-marketing-slider .hero-marketing-slide.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Hero slider की फोटो साफ और पूरी दिखाई दे */
+.hero-marketing-slider .hero-marketing-slide img {
+  position: absolute !important;
+  top: 5% !important;
+  right: 3% !important;
+  left: auto !important;
+  width: 50% !important;
+  height: 90% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+}
+
+/* Mobile */
+@media(max-width:800px) {
+  .hero-marketing-slider .hero-marketing-slide img {
+    width: 70% !important;
+    height: 75% !important;
+    top: 12% !important;
+    right: 0 !important;
+  }
+}
