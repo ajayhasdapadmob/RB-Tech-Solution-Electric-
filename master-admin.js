@@ -984,10 +984,9 @@ if (publicWebsiteId) {
       expiryDate.getTime() > Date.now();
 
     const websiteActive =
-      existingWebsite.active !== false &&
-      oldCustomer.websiteActive !== false &&
-      subscriptionIsActive &&
-      domainVerified;
+  oldCustomer.websiteActive !== false &&
+  subscriptionIsActive &&
+  domainVerified;
 
     batch.set(publicWebsiteRef, {
       customerId,
