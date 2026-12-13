@@ -266,12 +266,29 @@ async function resolveWebsiteTenant() {
       throw new Error("Website customer verification failed.");
     }
 
-    if (
-      config.active !== true ||
-      config.domainVerified !== true
-    ) {
-      throw new Error("Website is inactive or domain is not verified.");
-    }
+    
+if (config.domainVerified !== true) {
+  throw new Error("Website domain verification failed.");
+}
+
+if (config.active !== true) {
+  websiteExpired = true;
+  return false;
+}
+
+const expiry = config.subscriptionExpiry;
+
+if (!expiry || typeof expiry.toDate !== "function") {
+  throw new Error("Subscription expiry date is missing or invalid.");
+}
+
+if (expiry.toDate().getTime() <= Date.now()) {
+  websiteExpired = true;
+  return false;
+}
+
+websiteExpired = false;
+
 
     const expiry = config.subscriptionExpiry;
 
