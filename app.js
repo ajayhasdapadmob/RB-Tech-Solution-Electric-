@@ -473,6 +473,28 @@ function renderProducts() {
     : "<p>No products found.</p>";
 }
 
+/* ================= TRENDING PRODUCTS ================= */
+
+function renderTrendingProducts() {
+  const grid = document.getElementById("trendingGrid");
+
+  if (!grid) return;
+
+  const trendingProducts = allProducts.filter(product =>
+    isTrending(product)
+  );
+
+  if (!trendingProducts.length) {
+    grid.innerHTML =
+      "<p>Trending products are currently unavailable.</p>";
+    return;
+  }
+
+  grid.innerHTML = trendingProducts
+    .map(product => productCardHTML(product))
+    .join("");
+}
+
 /* ================= SEARCH AND FILTER ================= */
 
 function filterProducts() {
