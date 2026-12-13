@@ -467,27 +467,28 @@ function productCardHTML(product) {
 }
 
 
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   if (!grid) return;
 
-  grid.innerHTML = filteredProducts.length
-    ? filteredProducts.map((product, index) => {
-        let html = productCardHTML(product);
+  if (!filteredProducts.length) {
+    grid.innerHTML = "<p>No products found.</p>";
+    return;
+  }
 
-        if (index < 2) {
-          html = html.replace(
-            'loading="lazy"',
-            'loading="eager"'
-          ).replace(
-            'fetchpriority="low"',
-            'fetchpriority="high"'
-          );
-        }
+  grid.innerHTML = filteredProducts.map((product, index) => {
+    let html = productCardHTML(product);
 
-        return html;
-      }).join("")
-    : "<p>No products found.</p>";
+    const loading = index < 4 ? "eager" : "lazy";
+    const priority = index < 2 ? "high" : "low";
+
+    html = html
+      .replace('loading="lazy"', `loading="${loading}"`)
+      .replace('fetchpriority="low"', `fetchpriority="${priority}"`);
+
+    return html;
+  }).join("");
 }
 
 /* ================= TRENDING PRODUCTS ================= */
