@@ -179,6 +179,7 @@ async function getDocument(path, token) {
   return response.json();
 }
 
+
 // Blocked page
 function blockedPage(message) {
   return new Response(`<!DOCTYPE html>
@@ -187,9 +188,11 @@ function blockedPage(message) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Website Temporarily Unavailable | ROSHANI POWER SERVICES</title>
+<title>Website Subscription Expired | ROSHANI POWER SERVICES</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   min-height:100vh;
@@ -202,25 +205,135 @@ body{
   font-family:Arial,sans-serif;
   text-align:center
 }
+
 .card{
   max-width:480px;
   width:100%;
-  padding:40px 25px;
+  padding:35px 25px;
   background:#102b40;
   border-radius:16px;
   box-shadow:0 12px 40px #0005
 }
-h1{font-size:26px;margin:0 0 15px}
-p{color:#c9d8e3;line-height:1.7}
-.brand{color:#20c878;font-weight:bold;margin-bottom:22px}
+
+h1{
+  font-size:26px;
+  margin:0 0 15px
+}
+
+p{
+  color:#c9d8e3;
+  line-height:1.7
+}
+
+.brand{
+  color:#20c878;
+  font-weight:bold;
+  margin-bottom:22px;
+  font-size:18px
+}
+
+.contact-details{
+  margin:25px 0;
+  padding:18px;
+  background:#0a2032;
+  border-radius:12px;
+  text-align:left;
+  line-height:2
+}
+
+.contact-details a{
+  color:#20c878;
+  text-decoration:none;
+  overflow-wrap:anywhere
+}
+
+.contact-title{
+  text-align:center;
+  font-weight:bold;
+  color:#fff;
+  margin-bottom:12px
+}
+
+.contact-btn{
+  display:block;
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  background:#128c45;
+  color:#fff;
+  text-decoration:none;
+  font-weight:bold;
+  border-radius:8px
+}
+
+.contact-btn:hover{
+  background:#0e7138
+}
+
+.email-btn{
+  background:#1769aa
+}
 </style>
 </head>
+
 <body>
 <div class="card">
+
   <div class="brand">ROSHANI POWER SERVICES</div>
-  <h1>Website Temporarily Unavailable</h1>
-  <p>${message}</p>
-  <p>Please contact the website administrator for renewal assistance.</p>
+
+  <h1>Website Subscription Expired</h1>
+
+  <p>
+    This website subscription has expired.
+    Please contact the administrator for renewal.
+  </p>
+
+  <div class="contact-details">
+
+    <div class="contact-title">
+      ADMINISTRATOR CONTACT DETAILS
+    </div>
+
+    <div>
+      Email:
+      <a href="mailto:ajayhasda623@gmail.com">
+        ajayhasda623@gmail.com
+      </a>
+    </div>
+
+    <div>
+      Mobile:
+      <a href="tel:9663116089">9663116089</a>,
+      <a href="tel:9353689775">9353689775</a>
+    </div>
+
+    <div>
+      WhatsApp:
+      <a href="https://wa.me/919663116089">9663116089</a>,
+      <a href="https://wa.me/919353689775">9353689775</a>
+    </div>
+
+  </div>
+
+  <a class="contact-btn"
+     href="https://wa.me/919663116089"
+     target="_blank"
+     rel="noopener">
+    CONTACT ADMINISTRATOR – 1
+  </a>
+
+  <a class="contact-btn"
+     href="https://wa.me/919353689775"
+     target="_blank"
+     rel="noopener">
+    CONTACT ADMINISTRATOR – 2
+  </a>
+
+  <a class="contact-btn email-btn"
+     href="mailto:ajayhasda623@gmail.com">
+    CONTACT BY EMAIL
+  </a>
+
 </div>
 </body>
 </html>`, {
@@ -231,7 +344,6 @@ p{color:#c9d8e3;line-height:1.7}
     }
   });
 }
-
 // Main middleware
 export async function onRequest(context) {
   const { request, env } = context;
