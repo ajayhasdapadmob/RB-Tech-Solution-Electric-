@@ -955,26 +955,49 @@ async function saveCustomerEdit(event) {
       batch.delete(doc(db, "publicWebsites", oldDomain));
     }
 
-    if (domain) {
-      const publicWebsiteRef = doc(
-        db,
-        "publicWebsites",
-        domain
-      );
+    
+// Sync subscription expiry with the public website document.
+const publicWebsiteId =
+  oldCustomer.publicWebsiteId ||
+  (customerId === "roshanipowerservices"
+    ? "roshanipowerservice"
+    : domain);
 
-      const domainVerified = domainChanged
-        ? false
-        : oldCustomer.domainVerified === true;
+if (publicWebsiteId) {
+  const publicWebsiteRef = doc(
+    db,
+    "publicWebsites",
+    publicWebsiteId
+  );
 
-      const websiteActive = oldCustomer.websiteActive !== false;
+  const existingWebsiteSnap = await getDoc(publicWebsiteRef);
 
-      batch.set(publicWebsiteRef, {
-        customerId,
-        active: websiteActive && domainVerified,
-        domainVerified,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
+  if (existingWebsiteSnap.exists()) {
+    const existingWebsite = existingWebsiteSnap.data();
+
+    const domainVerified = domainChanged
+      ? false
+      : existingWebsite.domainVerified === true;
+
+    const subscriptionIsActive =
+      status === "active" &&
+      expiryDate.getTime() > Date.now();
+
+    const websiteActive =
+      existingWebsite.active !== false &&
+      oldCustomer.websiteActive !== false &&
+      subscriptionIsActive &&
+      domainVerified;
+
+    batch.set(publicWebsiteRef, {
+      customerId,
+      subscriptionExpiry: Timestamp.fromDate(expiryDate),
+      active: websiteActive,
+      domainVerified,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+}
 
     await batch.commit();
 
