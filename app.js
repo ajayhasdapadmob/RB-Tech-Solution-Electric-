@@ -239,9 +239,8 @@ function showExpiredWebsite() {
   `;
 }
 
+
 /* ================= TENANT RESOLVER ================= */
-
-
 
 async function resolveWebsiteTenant() {
   try {
@@ -266,34 +265,22 @@ async function resolveWebsiteTenant() {
       throw new Error("Website customer verification failed.");
     }
 
-    
-if (config.domainVerified !== true) {
-  throw new Error("Website domain verification failed.");
-}
+    // Verify domain
+    if (config.domainVerified !== true) {
+      throw new Error("Website domain verification failed.");
+    }
 
-if (config.active !== true) {
-  websiteExpired = true;
-  return false;
-}
+    // Check website active status
+    if (config.active !== true) {
+      websiteExpired = true;
+      return false;
+    }
 
-const expiry = config.subscriptionExpiry;
-
-if (!expiry || typeof expiry.toDate !== "function") {
-  throw new Error("Subscription expiry date is missing or invalid.");
-}
-
-if (expiry.toDate().getTime() <= Date.now()) {
-  websiteExpired = true;
-  return false;
-}
-
-websiteExpired = false;
-
-
+    // Check subscription expiry
     const expiry = config.subscriptionExpiry;
 
     if (!expiry || typeof expiry.toDate !== "function") {
-      throw new Error("Subscription expiry date is missing.");
+      throw new Error("Subscription expiry date is missing or invalid.");
     }
 
     if (expiry.toDate().getTime() <= Date.now()) {
@@ -303,6 +290,7 @@ websiteExpired = false;
 
     websiteExpired = false;
 
+    // Verified customer details
     currentTenant = {
       businessName: config.businessName || PUBLIC_BRAND_NAME,
       phone: config.phone || "",
