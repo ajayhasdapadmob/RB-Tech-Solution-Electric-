@@ -4,22 +4,22 @@ const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/datastore";
 
 /* =========================================
-   COMPANY CONFIGURATION
+   COMPANY DETAILS
 ========================================= */
 
 const COMPANIES = {
+  roshanipowerservices: {
+    name: "ROSHANI POWER SERVICES",
+    logo: "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.png",
+    email: "roshanipowerservice@gmail.com",
+    phones: ["9606140897"]
+  },
+
   intelloelectric: {
     name: "INTELLO ELECTRIC",
     logo: "https://intelloelectric.com/images/products/intello-logo.png",
     email: "ajayhasda623@gmail.com",
     phones: ["9663116089", "9353689775"]
-  },
-
-  roshanipowerservices: {
-    name: "ROSHANI POWER SERVICES",
-    logo: "/images/roshani-power-services-logo.png",
-    email: "roshanipowerservice@gmail.com",
-    phones: ["9606140897"]
   },
 
   customer1: {
@@ -31,18 +31,23 @@ const COMPANIES = {
 };
 
 /* =========================================
-   DOMAIN TO FIREBASE DOCUMENT MAPPING
+   DOMAIN MAPPING
 ========================================= */
 
 const DOMAIN_MAP = {
-  "intelloelectric.com": {
-    customerId: "intelloelectric",
-    websiteDocId: "intelloelectric.com"
+  "roshanipowerservices.com": {
+    customerId: "roshanipowerservices",
+    websiteDocId: "roshanipowerservice"
   },
 
   "rb-tech-solution-electric.pages.dev": {
     customerId: "roshanipowerservices",
     websiteDocId: "roshanipowerservice"
+  },
+
+  "intelloelectric.com": {
+    customerId: "intelloelectric",
+    websiteDocId: "intelloelectric.com"
   },
 
   "ajayhasdapadmob.github.io": {
@@ -69,36 +74,44 @@ function isAdminPath(path) {
     "/login.html"
   ];
 
-  return allowed.includes(path);
+  return allowed.some(
+    route => path === route || path.startsWith(route + "/")
+  );
 }
 
 function isAssetOrApi(path) {
   if (path.startsWith("/api/")) return true;
 
-  return /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|map)$/i.test(path);
+  return /\.(css|js|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2|ttf|eot|map|pdf|mp4|webm)$/i.test(path);
 }
 
 /* =========================================
-   BASE64 HELPERS
+   BASE64 URL ENCODING
 ========================================= */
 
-
 function base64UrlEncode(value) {
-  const bytes = typeof value === "string"
-    ? new TextEncoder().encode(value)
-    : value;
+  const bytes =
+    typeof value === "string"
+      ? new TextEncoder().encode(value)
+      : value instanceof Uint8Array
+        ? value
+        : new Uint8Array(value);
 
   let binary = "";
 
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
   }
 
   return btoa(binary)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
-    .replace(/=+$/, "");
+    .replace(/=+$/g, "");
 }
+
+/* =========================================
+   PRIVATE KEY CONVERSION
+========================================= */
 
 function pemToBytes(pem) {
   const base64 = pem
@@ -113,7 +126,7 @@ function pemToBytes(pem) {
     bytes[i] = binary.charCodeAt(i);
   }
 
-  return bytes.buffer;
+  return bytes;
 }
 
 /* =========================================
@@ -125,27 +138,37 @@ async function getAccessToken(env) {
     throw new Error("Firebase service account secret is missing.");
   }
 
-  const account = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  const serviceAccount = JSON.parse(
+    env.FIREBASE_SERVICE_ACCOUNT_JSON
+  );
+
+  if (!serviceAccount.client_email || !serviceAccount.private_key) {
+    throw new Error("Invalid Firebase service account credentials.");
+  }
+
   const now = Math.floor(Date.now() / 1000);
 
-  const header = base64UrlEncode(JSON.stringify({
+  const header = {
     alg: "RS256",
     typ: "JWT"
-  }));
+  };
 
-  const claim = base64UrlEncode(JSON.stringify({
-    iss: account.client_email,
+  const claim = {
+    iss: serviceAccount.client_email,
     scope: SCOPE,
     aud: TOKEN_URL,
     iat: now,
     exp: now + 3600
-  }));
+  };
 
-  const unsignedToken = `${header}.${claim}`;
+  const unsignedToken =
+    base64UrlEncode(JSON.stringify(header)) +
+    "." +
+    base64UrlEncode(JSON.stringify(claim));
 
   const privateKey = await crypto.subtle.importKey(
     "pkcs8",
-    pemToBytes(account.private_key),
+    pemToBytes(serviceAccount.private_key),
     {
       name: "RSASSA-PKCS1-v1_5",
       hash: "SHA-256"
@@ -160,7 +183,10 @@ async function getAccessToken(env) {
     new TextEncoder().encode(unsignedToken)
   );
 
-  const jwt = `${unsignedToken}.${base64UrlEncode(new Uint8Array(signature))}`;
+  const jwt =
+    unsignedToken +
+    "." +
+    base64UrlEncode(new Uint8Array(signature));
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -173,41 +199,47 @@ async function getAccessToken(env) {
     })
   });
 
-  if (!response.ok) {
-    throw new Error("Firebase authentication failed.");
-  }
-
   const result = await response.json();
 
-  if (!result.access_token) {
-    throw new Error("Firebase access token unavailable.");
+  if (!response.ok || !result.access_token) {
+    throw new Error(
+      "Google access token error: " +
+      (result.error_description || result.error || response.status)
+    );
   }
 
   return result.access_token;
 }
 
 /* =========================================
-   FIRESTORE DOCUMENT READER
+   FIRESTORE DOCUMENT FETCH
 ========================================= */
 
-async function getDocument(path, token) {
+async function getDocument(documentPath, token) {
   const url =
-    `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
-    `/databases/(default)/documents/${path}`;
+    "https://firestore.googleapis.com/v1/projects/" +
+    PROJECT_ID +
+    "/databases/(default)/documents/" +
+    documentPath;
 
   const response = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${token}`
+      Authorization: "Bearer " + token
     }
   });
 
-  if (response.status === 404) return null;
-
-  if (!response.ok) {
-    throw new Error(`Firestore read failed: ${response.status}`);
+  if (response.status === 404) {
+    return null;
   }
 
-  return response.json();
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(
+      "Firestore error " + response.status + ": " + errorText
+    );
+  }
+
+  return await response.json();
 }
 
 /* =========================================
@@ -215,140 +247,224 @@ async function getDocument(path, token) {
 ========================================= */
 
 function getFields(document) {
-  return document?.fields || {};
+  return document && document.fields
+    ? document.fields
+    : {};
 }
 
-function getString(fields, key, fallback = "") {
-  const value = fields[key];
+function getString(fields, name) {
+  const field = fields[name];
 
-  if (!value) return fallback;
+  if (!field) return "";
 
-  return value.stringValue ?? fallback;
+  return String(
+    field.stringValue ??
+    field.integerValue ??
+    field.doubleValue ??
+    ""
+  );
 }
 
-function getBoolean(fields, key, fallback = false) {
-  const value = fields[key];
+function getBoolean(fields, name) {
+  const field = fields[name];
 
-  if (!value) return fallback;
-
-  return value.booleanValue === true;
+  return field ? field.booleanValue === true : false;
 }
 
-function getTimestamp(fields, key) {
-  const value = fields[key];
-  if (!value?.timestampValue) return null;
+function getTimestamp(fields, name) {
+  const field = fields[name];
 
-  const time = new Date(value.timestampValue).getTime();
+  if (!field) return null;
 
-  return Number.isFinite(time) ? time : null;
+  if (field.timestampValue) {
+    const date = new Date(field.timestampValue);
+    return Number.isNaN(date.getTime()) ? null : date.getTime();
+  }
+
+  if (field.integerValue) {
+    const value = Number(field.integerValue);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  return null;
 }
 
 /* =========================================
-   HTML HELPERS
-========================================= */
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-/* =========================================
-   COMPANY SPECIFIC EXPIRED PAGE
+   EXPIRED SUBSCRIPTION PAGE
 ========================================= */
 
 function blockedPage(customerId) {
   const company =
-    COMPANIES[customerId] || COMPANIES.customer1;
+    COMPANIES[customerId] || {
+      name: "WEBSITE",
+      logo: "",
+      email: "",
+      phones: []
+    };
 
-  const phones = company.phones;
+  const phone = company.phones[0] || "";
+  const whatsapp = phone
+    ? "https://wa.me/" + phone.replace(/\D/g, "")
+    : "";
 
-  const whatsapp = number =>
-    `https://wa.me/91${number}?text=Hello%2C%20my%20website%20subscription%20has%20expired.%20Please%20help%20me%20renew.`;
+  const callLink = phone
+    ? "tel:" + phone.replace(/\D/g, "")
+    : "";
 
-  const phoneButtons = phones.map(number => `
-    <a class="contact-btn call" href="tel:+91${number}">
-      Call Now – ${number}
-    </a>
-    <a class="contact-btn whatsapp"
-       href="${whatsapp(number)}"
-       target="_blank"
-       rel="noopener noreferrer">
-      WhatsApp – ${number}
-    </a>
-  `).join("");
+  const logo = company.logo
+    ? `<img src="${company.logo}" alt="${company.name}" class="logo">`
+    : "";
 
-  const name = escapeHTML(company.name);
-  const email = escapeHTML(company.email);
-  const logo = escapeHTML(company.logo);
+  const phoneButton = phone
+    ? `<a class="button call" href="${callLink}">Call Now</a>`
+    : "";
+
+  const whatsappButton = whatsapp
+    ? `<a class="button whatsapp" href="${whatsapp}" target="_blank" rel="noopener">WhatsApp</a>`
+    : "";
+
+  const emailButton = company.email
+    ? `<a class="email" href="mailto:${company.email}">${company.email}</a>`
+    : "";
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#071b2b">
-<title>Subscription Expired | ${name}</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:20px;
-  background:linear-gradient(135deg,#061522,#123d55);
-  color:#fff;font-family:Arial,sans-serif
-}
-.card{
-  width:100%;max-width:520px;padding:35px 25px;
-  text-align:center;background:#ffffff12;
-  border:1px solid #ffffff25;border-radius:20px;
-  box-shadow:0 15px 50px #0005
-}
-.logo{max-width:190px;max-height:75px;object-fit:contain;margin-bottom:20px}
-h1{font-size:27px;color:#ffbd45;margin-bottom:15px}
-p{color:#d0dce5;line-height:1.7}
-.notice{padding:16px;background:#ffffff12;border-radius:12px;margin:22px 0}
-.contact-title{margin:20px 0}
-.contact-btn{
-  display:block;padding:15px;margin:12px 0;
-  border-radius:10px;text-decoration:none;font-weight:bold
-}
-.call{background:#087fc0;color:#fff}
-.whatsapp{background:#16a34a;color:#fff}
-.email{background:#fff;color:#102638}
-footer{
-  margin-top:25px;padding-top:18px;
-  border-top:1px solid #ffffff25;
-  color:#b5c5d0;font-size:12px;line-height:1.8
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Subscription Expired | ${company.name}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f3f6f4;
+      color: #17221b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      padding: 38px 26px;
+      text-align: center;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 45px rgba(0,0,0,0.09);
+    }
+
+    .logo {
+      max-width: 190px;
+      max-height: 100px;
+      object-fit: contain;
+      margin-bottom: 24px;
+    }
+
+    .icon {
+      width: 66px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: #fff0e8;
+      color: #d35400;
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      color: #c0392b;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 17px;
+      color: #26382d;
+    }
+
+    p {
+      color: #657269;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 13px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .call {
+      background: #1677d2;
+    }
+
+    .whatsapp {
+      background: #159447;
+    }
+
+    .email {
+      display: inline-block;
+      margin-top: 22px;
+      color: #1677d2;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid #edf0ed;
+      color: #879189;
+      font-size: 12px;
+    }
+  </style>
 </head>
 <body>
-<main class="card">
-<img class="logo" src="${logo}" alt="${name}"
- onerror="this.style.display='none'">
-<h1>Subscription Expired</h1>
-<p>Your website subscription has expired. Please contact our administrator to renew your subscription and continue using the service.</p>
-<div class="notice">
-<strong>Website Temporarily Unavailable</strong>
-<p>This website's subscription has expired. Please contact the administrator to renew the subscription.</p>
-</div>
-<h3 class="contact-title">Contact Administrator for Renewal</h3>
-${phoneButtons}
-<a class="contact-btn email"
- href="mailto:${email}?subject=Subscription%20Renewal%20Request">
-Email for Renewal
-</a>
-<footer>
-<strong>${name}</strong><br>
-Email: ${email}<br>
-© 2026 ${name}. All Rights Reserved.
-</footer>
-</main>
+  <main class="card">
+    ${logo}
+    <div class="icon">!</div>
+    <h1>Subscription Expired</h1>
+    <h2>${company.name}</h2>
+    <p>
+      This website is temporarily unavailable because
+      the subscription is expired or inactive.
+    </p>
+    <p>
+      Please contact the website owner for renewal
+      and activation.
+    </p>
+    <div class="buttons">
+      ${phoneButton}
+      ${whatsappButton}
+    </div>
+    ${emailButton}
+    <div class="footer">
+      Subscription status notice
+    </div>
+  </main>
 </body>
 </html>`;
 
@@ -356,13 +472,70 @@ Email: ${email}<br>
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=UTF-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate"
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Pragma": "no-cache",
+      "X-Robots-Tag": "noindex, nofollow"
     }
   });
 }
 
 /* =========================================
-   MAIN MIDDLEWARE
+   TEMPORARY VERIFICATION ERROR PAGE
+========================================= */
+
+function verificationErrorPage() {
+  return new Response(
+    `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Temporarily Unavailable</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #f4f6f5;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    main {
+      max-width: 440px;
+      padding: 32px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+    h1 { color: #b83227; }
+    p { color: #59645d; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Website Temporarily Unavailable</h1>
+    <p>
+      We are unable to verify the website subscription right now.
+      Please try again shortly.
+    </p>
+  </main>
+</body>
+</html>`,
+    {
+      status: 503,
+      headers: {
+        "Content-Type": "text/html; charset=UTF-8",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Retry-After": "60"
+      }
+    }
+  );
+}
+
+/* =========================================
+   MAIN CLOUDFLARE PAGES MIDDLEWARE
 ========================================= */
 
 export async function onRequest(context) {
@@ -370,49 +543,43 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  if (isAdminPath(path)) {
+  // Allow admin, login, renewal and API routes.
+  if (isAdminPath(path) || isAssetOrApi(path)) {
     return context.next();
   }
 
-  if (isAssetOrApi(path)) {
-    return context.next();
-  }
+  // Normalize www domain.
+  const hostname = url.hostname
+    .toLowerCase()
+    .replace(/^www\./, "");
 
-  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+  // Find the customer mapped to this domain.
   const mapping = DOMAIN_MAP[hostname];
 
+  // Unknown domains are not subscription-controlled here.
   if (!mapping) {
     return context.next();
   }
 
-  // GitHub Pages hostname is shared by many repositories.
-  if (
-    hostname === "ajayhasdapadmob.github.io" &&
-    !path.startsWith("/RB-Tech-Solution-Electric-/")
-  ) {
-    return context.next();
-  }
-
   try {
+    // Create Firebase access token.
     const token = await getAccessToken(context.env);
 
-    // Verify website configuration.
-    const websiteDoc = await getDocument(
-      `publicWebsites/${encodeURIComponent(mapping.websiteDocId)}`,
+    // Verify public website document.
+    const websitePath =
+      "publicWebsites/" +
+      encodeURIComponent(mapping.websiteDocId);
+
+    const websiteDocument = await getDocument(
+      websitePath,
       token
     );
 
-    if (!websiteDoc) {
-      return new Response("Website mapping not found.", {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=UTF-8",
-          "Cache-Control": "no-store"
-        }
-      });
+    if (!websiteDocument) {
+      return verificationErrorPage();
     }
 
-    const websiteFields = getFields(websiteDoc);
+    const websiteFields = getFields(websiteDocument);
 
     const mappedCustomerId = getString(
       websiteFields,
@@ -422,61 +589,69 @@ export async function onRequest(context) {
     const mappedDomain = getString(
       websiteFields,
       "domain"
-    );
+    ).toLowerCase();
 
+    const websiteActive =
+      getBoolean(websiteFields, "active");
+
+    const domainVerified =
+      getBoolean(websiteFields, "domainVerified");
+
+    // Confirm website belongs to the expected customer.
     if (
       mappedCustomerId !== mapping.customerId ||
-      (mappedDomain && mappedDomain.toLowerCase() !== hostname) ||
-      !getBoolean(websiteFields, "active", false) ||
-      !getBoolean(websiteFields, "domainVerified", false)
+      (mappedDomain && mappedDomain.replace(/^www\./, "") !== hostname) ||
+      !websiteActive ||
+      !domainVerified
     ) {
       return blockedPage(mapping.customerId);
     }
 
-    // Read customer subscription.
-    const customerDoc = await getDocument(
-      `customers/${encodeURIComponent(mapping.customerId)}`,
+    // Read the actual customer subscription document.
+    const customerPath =
+      "customers/" +
+      encodeURIComponent(mapping.customerId);
+
+    const customerDocument = await getDocument(
+      customerPath,
       token
     );
 
-    if (!customerDoc) {
+    if (!customerDocument) {
       return blockedPage(mapping.customerId);
     }
 
-    const customerFields = getFields(customerDoc);
+    const customerFields = getFields(customerDocument);
 
     const status = getString(
       customerFields,
       "status"
-    ).toLowerCase();
+    ).toLowerCase().trim();
 
     const expiry = getTimestamp(
       customerFields,
       "subscriptionExpiry"
     );
 
+    // Block if status is not active or expiry is missing/past.
     if (
       status !== "active" ||
-      !expiry ||
+      expiry === null ||
       expiry <= Date.now()
     ) {
       return blockedPage(mapping.customerId);
     }
 
+    // Subscription is active. Show the normal website.
     return context.next();
 
   } catch (error) {
-    console.error("Subscription middleware error:", error);
-
-    return new Response(
-      "Website verification is temporarily unavailable. Please try again later.",
-      {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=UTF-8",
-          "Cache-Control": "no-store"
-        }
-      }
+    // Do not silently allow the website if verification fails.
+    console.error(
+      "Subscription middleware error:",
+      error && error.message
     );
+
+    return verificationErrorPage();
   }
 }
