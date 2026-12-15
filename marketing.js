@@ -1021,12 +1021,9 @@ function renderHeroSlider(items) {
       return Boolean(getVideo(item));
     }
 
-    if (
-      ["companyNews", "gallery", "printPress"].includes(item.type)
-    ) {
-      return Boolean(getImage(item));
-    }
-
+   if (item.type === "gallery") {
+  return Boolean(getImage(item));
+}
     return false;
   });
 
