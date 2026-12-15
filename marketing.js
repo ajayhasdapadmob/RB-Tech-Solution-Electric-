@@ -1058,7 +1058,7 @@ function renderHeroSlider(items = []) {
 
   slider.style.position = "relative";
   slider.style.overflow = "hidden";
-
+  slider.style.background = "#ffffff";
   let currentIndex = 0;
   let autoSlideTimer = null;
 
@@ -1077,7 +1077,7 @@ function renderHeroSlider(items = []) {
     slide.style.display = "none";
     slide.style.alignItems = "center";
     slide.style.justifyContent = "center";
-
+    slide.style.background = "#ffffff";
     if (type === "videos") {
       const video = document.createElement("video");
 
@@ -1096,7 +1096,7 @@ function renderHeroSlider(items = []) {
       video.style.maxHeight = "100%";
       video.style.objectFit = "contain";
       video.style.objectPosition = "center";
-      video.style.background = "#000";
+      video.style.background = "#ffffff";
 
       const poster = getImage(item);
 
