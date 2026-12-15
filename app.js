@@ -472,7 +472,34 @@ function renderProducts() {
       }).join("")
     : "<p>No products found.</p>";
 }
+/* =====================================
+   RENDER TRENDING PRODUCTS
+===================================== */
 
+function renderTrendingProducts() {
+  const grid = document.getElementById("trendingGrid");
+
+  if (!grid) {
+    console.warn("Trending products grid not found");
+    return;
+  }
+
+  const trendingProducts = allProducts.filter(product =>
+    product.trending === true ||
+    product.isTrending === true ||
+    product.isNew === true
+  );
+
+  if (!trendingProducts.length) {
+    grid.innerHTML =
+      "<p>Trending products are currently unavailable.</p>";
+    return;
+  }
+
+  grid.innerHTML = trendingProducts
+    .map(product => productCardHTML(product))
+    .join("");
+}
 /* ================= SEARCH AND FILTER ================= */
 
 function filterProducts() {
