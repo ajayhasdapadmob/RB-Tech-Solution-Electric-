@@ -182,13 +182,25 @@ function getImage(item = {}) {
   return "";
 }
 
+
 function getVideo(item = {}) {
-  return safeURL(
-    item.mediaUrl ||
-    item.videoUrl ||
-    item.fileUrl
-  );
+  const videoFields = [
+    item.videoUrl,
+    item.mediaUrl,
+    item.fileUrl,
+    item.downloadURL,
+    item.downloadUrl,
+    item.url
+  ];
+
+  for (const value of videoFields) {
+    const url = safeURL(value);
+    if (url) return url;
+  }
+
+  return "";
 }
+
 
 /* =====================================
    GALLERY DUPLICATE PROTECTION
@@ -1006,7 +1018,8 @@ function renderSection(type, items) {
 ===================================== */
 
 
-function renderHeroSlider(items) {
+
+function renderHeroSlider(items = []) {
   const slider = $("heroMarketingSlider");
 
   if (!slider) {
@@ -1014,21 +1027,30 @@ function renderHeroSlider(items) {
     return;
   }
 
+  // Only active Gallery photos and Videos
   const mediaItems = items.filter(item => {
+    const type = String(item.type || "").trim().toLowerCase();
+
     if (item.active !== true) return false;
 
-    if (item.type === "videos") {
+    if (type === "videos") {
       return Boolean(getVideo(item));
     }
 
-   if (item.type === "gallery") {
-  return Boolean(getImage(item));
-}
+    if (type === "gallery") {
+      return Boolean(getImage(item));
+    }
+
     return false;
   });
 
+  console.log("Hero slider source items:", items.length);
+  console.log("Hero slider filtered items:", mediaItems.length);
+
   if (!mediaItems.length) {
-    console.log("No homepage hero media available");
+    console.warn("No active Gallery photos or Videos found for hero slider");
+
+    // Keep the original logo/image visible if no media is available
     return;
   }
 
@@ -1043,6 +1065,8 @@ function renderHeroSlider(items) {
   const slides = [];
 
   mediaItems.forEach((item, index) => {
+    const type = String(item.type || "").trim().toLowerCase();
+
     const slide = document.createElement("div");
 
     slide.className = "hero-marketing-slide";
@@ -1050,11 +1074,11 @@ function renderHeroSlider(items) {
     slide.style.width = "100%";
     slide.style.height = "100%";
     slide.style.overflow = "hidden";
-    slide.style.display = "flex";
+    slide.style.display = "none";
     slide.style.alignItems = "center";
     slide.style.justifyContent = "center";
 
-    if (item.type === "videos") {
+    if (type === "videos") {
       const video = document.createElement("video");
 
       video.src = getVideo(item);
@@ -1076,14 +1100,19 @@ function renderHeroSlider(items) {
 
       const poster = getImage(item);
 
-      if (poster) video.poster = poster;
+      if (poster) {
+        video.poster = poster;
+      }
 
       video.addEventListener("error", () => {
         console.error("Hero video loading failed:", item.title);
 
         if (slides[currentIndex] === slide) {
           clearTimeout(autoSlideTimer);
-          autoSlideTimer = setTimeout(nextSlide, 5000);
+
+          autoSlideTimer = setTimeout(() => {
+            nextSlide();
+          }, 5000);
         }
       });
 
@@ -1099,15 +1128,11 @@ function renderHeroSlider(items) {
       const img = document.createElement("img");
 
       img.src = getImage(item);
-
-      img.alt = item.title ||
-        (marketingWebsiteMode === "customer"
-          ? "ROSHANI POWER SERVICES"
-          : "ROSHANI POWER SERVICES");
+      img.alt = item.title || "Roshani Power Services Gallery";
 
       img.loading = index === 0 ? "eager" : "lazy";
+      img.decoding = "async";
 
-      // SHOW COMPLETE IMAGE WITHOUT CROPPING
       img.style.display = "block";
       img.style.width = "100%";
       img.style.height = "100%";
@@ -1129,16 +1154,14 @@ function renderHeroSlider(items) {
   const previous = document.createElement("button");
 
   previous.type = "button";
-  previous.className =
-    "hero-marketing-arrow hero-marketing-prev";
+  previous.className = "hero-marketing-arrow hero-marketing-prev";
   previous.textContent = "‹";
   previous.setAttribute("aria-label", "Previous slide");
 
   const next = document.createElement("button");
 
   next.type = "button";
-  next.className =
-    "hero-marketing-arrow hero-marketing-next";
+  next.className = "hero-marketing-arrow hero-marketing-next";
   next.textContent = "›";
   next.setAttribute("aria-label", "Next slide");
 
@@ -1172,17 +1195,20 @@ function renderHeroSlider(items) {
       (index + slides.length) % slides.length;
 
     slides.forEach((slide, i) => {
-      slide.classList.toggle("active", i === currentIndex);
+      const isActive = i === currentIndex;
+
+      slide.style.display = isActive ? "flex" : "none";
+      slide.classList.toggle("active", isActive);
 
       const video = slide.querySelector("video");
 
       if (!video) return;
 
-      if (i === currentIndex) {
+      if (isActive) {
         video.currentTime = 0;
 
         video.play().catch(error => {
-          console.error("Hero video play issue:", error);
+          console.warn("Hero video play issue:", error);
         });
 
       } else {
