@@ -160,14 +160,7 @@ async function getAccessToken(env) {
     new TextEncoder().encode(unsignedToken)
   );
 
-  const signatureBytes = new Uint8Array(signature);
-  let binarySignature = "";
-
-  for (const byte of signatureBytes) {
-    binarySignature += String.fromCharCode(byte);
-  }
-
-  const jwt = `${unsignedToken}.${base64UrlEncode(binarySignature)}`;
+  const jwt = `${unsignedToken}.${base64UrlEncode(new Uint8Array(signature))}`;
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
