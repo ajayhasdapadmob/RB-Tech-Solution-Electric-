@@ -293,216 +293,337 @@ function escapeHTML(value) {
    SUBSCRIPTION EXPIRED PAGE
 ========================================= */
 
+
 function blockedPage(customerId) {
-  const company = COMPANIES[customerId] || {
-    name: "WEBSITE",
-    logo: "",
-    email: "",
-    phones: []
-  };
+  const companyName = "ROSHANI POWER SERVICES";
+  const logo = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.png";
 
-  const name = escapeHTML(company.name);
-  const email = escapeHTML(company.email);
-  const phoneText = company.phones
-    .map(phone => "+91 " + escapeHTML(phone))
-    .join(" / ");
+  // Master Admin contact details
+  const phones = [
+    { number: "9663116089", display: "+91 96631 16089" },
+    { number: "9353689775", display: "+91 93536 89775" }
+  ];
 
-  const logo = company.logo
-    ? `<img class="logo" src="${escapeHTML(company.logo)}" alt="${name}">`
-    : "";
+  const email = "ajayhasda623@gmail.com";
 
-  const phoneButtons = company.phones.map(phone => {
-    const digits = phone.replace(/\D/g, "");
-    const whatsappNumber = digits.length === 10
-      ? "91" + digits
-      : digits;
-
+  const phoneCards = phones.map((phone) => {
+    const digits = phone.number;
+    const whatsapp = "91" + digits;
     const message = encodeURIComponent(
       "Hello, my website subscription has expired. Please help me renew."
     );
 
     return `
-      <div class="contact-row">
-        <a class="button call" href="tel:${digits}">
-          📞 Call Now – ${escapeHTML(phone)}
-        </a>
-
-        <a class="button whatsapp"
-           href="https://wa.me/${whatsappNumber}?text=${message}"
-           target="_blank"
-           rel="noopener">
-          💬 WhatsApp – ${escapeHTML(phone)}
-        </a>
+      <div class="contact-item">
+        <div class="contact-number">${phone.display}</div>
+        <div class="button-row">
+          <a class="btn call-btn" href="tel:+${whatsapp}">
+            ☎ Call Now
+          </a>
+          <a class="btn whatsapp-btn"
+             href="https://wa.me/${whatsapp}?text=${message}"
+             target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+        </div>
       </div>
     `;
   }).join("");
 
-  const emailButton = company.email
-    ? `<a class="button email"
-         href="mailto:${encodeURIComponent(company.email)}?subject=Subscription%20Renewal%20Request">
-         ✉️ Email for Renewal
-       </a>`
-    : "";
+  const safeEmail = email;
+  const mailLink =
+    "mailto:" + safeEmail +
+    "?subject=" + encodeURIComponent("Subscription Renewal Request");
 
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<title>Subscription Expired | ${name}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Subscription Expired | ${companyName}</title>
 
-<style>
-* { box-sizing: border-box; }
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  padding: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f3f6f4;
-  color: #202820;
-}
+    body {
+      min-height: 100vh;
+      padding: 25px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #172033;
+      background:
+        radial-gradient(circle at top left, #dbeafe, transparent 40%),
+        linear-gradient(135deg, #f1f5f9, #e8eef8);
+    }
 
-.card {
-  width: 100%;
-  max-width: 540px;
-  padding: 34px 25px;
-  text-align: center;
-  background: #fff;
-  border-radius: 17px;
-  box-shadow: 0 10px 40px rgba(0,0,0,.09);
-}
+    .card {
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 18px 55px rgba(15, 23, 42, 0.13);
+      text-align: center;
+      border: 1px solid #e5eaf2;
+    }
 
-.logo {
-  max-width: 220px;
-  max-height: 105px;
-  object-fit: contain;
-  margin-bottom: 20px;
-}
+    .top {
+      padding: 30px 24px 24px;
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+    }
 
-.warning {
-  font-size: 38px;
-  margin: 8px 0 14px;
-}
+    .logo {
+      display: block;
+      width: 190px;
+      max-width: 80%;
+      max-height: 95px;
+      object-fit: contain;
+      margin: 0 auto 20px;
+    }
 
-h1 {
-  margin: 8px 0 17px;
-  color: #c0392b;
-  font-size: 28px;
-}
+    .warning {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #fff1f2;
+      color: #dc2626;
+      font-size: 34px;
+    }
 
-h2 {
-  margin: 20px 0 14px;
-  font-size: 19px;
-}
+    h1 {
+      color: #b91c1c;
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
 
-p {
-  color: #5c675f;
-  font-size: 15px;
-  line-height: 1.7;
-}
+    .intro {
+      max-width: 420px;
+      margin: auto;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.7;
+    }
 
-.notice {
-  padding: 17px;
-  margin: 22px 0;
-  background: #fff5f2;
-  border: 1px solid #f1d4cd;
-  border-radius: 10px;
-}
+    .status {
+      margin: 0 24px;
+      padding: 17px;
+      border-radius: 13px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+    }
 
-.contact-row {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 14px 0;
-}
+    .status h2 {
+      font-size: 17px;
+      color: #c2410c;
+      margin-bottom: 7px;
+    }
 
-.button {
-  display: block;
-  width: 100%;
-  padding: 14px 12px;
-  border-radius: 8px;
-  text-decoration: none;
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-}
+    .status p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #7c2d12;
+    }
 
-.call { background: #1677d2; }
-.whatsapp { background: #159447; }
-.email { background: #424b53; margin-top: 12px; }
+    .contact {
+      padding: 25px 24px 22px;
+    }
 
-.footer {
-  border-top: 1px solid #eee;
-  margin-top: 26px;
-  padding-top: 19px;
-  color: #788078;
-  font-size: 13px;
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-}
+    .contact h2 {
+      font-size: 20px;
+      margin-bottom: 7px;
+      color: #0f172a;
+    }
 
-@media(max-width:420px) {
-  .card { padding: 27px 17px; }
-  h1 { font-size: 24px; }
-}
-</style>
+    .contact-description {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .contact-item {
+      padding: 15px;
+      margin-bottom: 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      background: #f8fafc;
+    }
+
+    .contact-number {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 8px;
+      border-radius: 9px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: opacity .2s;
+    }
+
+    .btn:hover {
+      opacity: .88;
+    }
+
+    .call-btn {
+      background: #2563eb;
+    }
+
+    .whatsapp-btn {
+      background: #16a34a;
+    }
+
+    .email-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 13px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .email-box p {
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .email-address {
+      display: block;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+
+    .email-btn {
+      display: inline-block;
+      background: #1d4ed8;
+      padding: 11px 20px;
+      color: white;
+      text-decoration: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 17px 12px;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    footer strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 380px) {
+      .button-row {
+        flex-direction: column;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .contact {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<main class="card">
+  <main class="card">
+    <section class="top">
+      <img class="logo"
+           src="${logo}"
+           alt="${companyName}"
+           onerror="this.style.display='none'">
 
-  ${logo}
+      <div class="warning">⚠️</div>
 
-  <div class="warning">⚠️</div>
+      <h1>Subscription Expired</h1>
 
-  <h1>Subscription Expired</h1>
+      <p class="intro">
+        Your website subscription has expired.
+        Please contact our administrator to renew your subscription
+        and continue using the service.
+      </p>
+    </section>
 
-  <p>
-    Your website subscription has expired.
-    Please contact our administrator to renew your
-    subscription and continue using the service.
-  </p>
+    <section class="status">
+      <h2>Website Temporarily Unavailable</h2>
+      <p>
+        This website's subscription has expired.
+        Please contact the administrator to renew the subscription.
+      </p>
+    </section>
 
-  <div class="notice">
-    <strong>Website Temporarily Unavailable</strong>
-    <p>
-      This website's subscription has expired.
-      Please contact the administrator to renew the subscription.
-    </p>
-  </div>
+    <section class="contact">
+      <h2>Contact Administrator</h2>
+      <p class="contact-description">
+        For subscription renewal and assistance, contact our Master Admin.
+      </p>
 
-  <h2>Contact Administrator for Renewal</h2>
+      ${phoneCards}
 
-  ${phoneButtons}
+      <div class="email-box">
+        <p>Email for Subscription Renewal</p>
+        <a class="email-address" href="${mailLink}">
+          ${safeEmail}
+        </a>
+        <a class="email-btn" href="${mailLink}">
+          ✉ Email for Renewal
+        </a>
+      </div>
+    </section>
 
-  ${emailButton}
-
-  <div class="footer">
-    <strong>${name}</strong><br>
-    Phone: ${phoneText}<br>
-    Email: ${email}<br><br>
-    © 2026 ${name}. All Rights Reserved.
-  </div>
-
-</main>
+    <footer>
+      <strong>${companyName}</strong><br>
+      Subscription Support: ${safeEmail}<br>
+      © 2026 ${companyName}. All Rights Reserved.
+    </footer>
+  </main>
 </body>
 </html>`;
 
   return new Response(html, {
-    status: 200,
+    status: 403,
     headers: {
       "Content-Type": "text/html; charset=UTF-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-      "Pragma": "no-cache",
-      "X-Robots-Tag": "noindex, nofollow"
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "Pragma": "no-cache"
     }
   });
 }
+
 
 /* =========================================
    VERIFICATION ERROR PAGE
