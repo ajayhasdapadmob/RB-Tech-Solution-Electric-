@@ -31,24 +31,20 @@ const COMPANIES = {
 };
 
 /* =========================================
-   DOMAIN MAPPING
+   DOMAIN TO FIREBASE DOCUMENT MAPPING
 ========================================= */
 
-
 const DOMAIN_MAP = {
-  // Intello Electric
   "intelloelectric.com": {
     customerId: "intelloelectric",
     websiteDocId: "intelloelectric.com"
   },
 
-  // Roshani Power Services - Cloudflare Pages
   "rb-tech-solution-electric.pages.dev": {
     customerId: "roshanipowerservices",
     websiteDocId: "roshanipowerservice"
   },
 
-  // RB Tech Solution - GitHub Pages
   "ajayhasdapadmob.github.io": {
     customerId: "customer1",
     websiteDocId: "ajayhasdapadmob.github.io"
@@ -56,7 +52,7 @@ const DOMAIN_MAP = {
 };
 
 /* =========================================
-   PATH HELPERS
+   ROUTE HELPERS
 ========================================= */
 
 function isAdminPath(path) {
@@ -83,7 +79,7 @@ function isAssetOrApi(path) {
 }
 
 /* =========================================
-   BASE64 / JWT HELPERS
+   BASE64 HELPERS
 ========================================= */
 
 function base64UrlEncode(value) {
@@ -126,7 +122,6 @@ async function getAccessToken(env) {
   }
 
   const account = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
-
   const now = Math.floor(Date.now() / 1000);
 
   const header = base64UrlEncode(JSON.stringify({
@@ -161,9 +156,14 @@ async function getAccessToken(env) {
     new TextEncoder().encode(unsignedToken)
   );
 
-  const jwt = `${unsignedToken}.${base64UrlEncode(
-    String.fromCharCode(...new Uint8Array(signature))
-  )}`;
+  const signatureBytes = new Uint8Array(signature);
+  let binarySignature = "";
+
+  for (const byte of signatureBytes) {
+    binarySignature += String.fromCharCode(byte);
+  }
+
+  const jwt = `${unsignedToken}.${base64UrlEncode(binarySignature)}`;
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -226,9 +226,7 @@ function getString(fields, key, fallback = "") {
 
   if (!value) return fallback;
 
-  return value.stringValue ??
-    value.referenceValue ??
-    fallback;
+  return value.stringValue ?? fallback;
 }
 
 function getBoolean(fields, key, fallback = false) {
@@ -241,20 +239,15 @@ function getBoolean(fields, key, fallback = false) {
 
 function getTimestamp(fields, key) {
   const value = fields[key];
+  if (!value?.timestampValue) return null;
 
-  if (!value) return null;
-
-  const raw = value.timestampValue;
-
-  if (!raw) return null;
-
-  const time = new Date(raw).getTime();
+  const time = new Date(value.timestampValue).getTime();
 
   return Number.isFinite(time) ? time : null;
 }
 
 /* =========================================
-   EXPIRED PAGE
+   HTML HELPERS
 ========================================= */
 
 function escapeHTML(value) {
@@ -267,6 +260,10 @@ function escapeHTML(value) {
   })[char]);
 }
 
+/* =========================================
+   COMPANY SPECIFIC EXPIRED PAGE
+========================================= */
+
 function blockedPage(customerId) {
   const company =
     COMPANIES[customerId] || COMPANIES.customer1;
@@ -277,15 +274,14 @@ function blockedPage(customerId) {
     `https://wa.me/91${number}?text=Hello%2C%20my%20website%20subscription%20has%20expired.%20Please%20help%20me%20renew.`;
 
   const phoneButtons = phones.map(number => `
-    <a class="contact-btn call"
-       href="tel:+91${number}">
-       Call Now – ${number}
+    <a class="contact-btn call" href="tel:+91${number}">
+      Call Now – ${number}
     </a>
     <a class="contact-btn whatsapp"
        href="${whatsapp(number)}"
        target="_blank"
        rel="noopener noreferrer">
-       WhatsApp – ${number}
+      WhatsApp – ${number}
     </a>
   `).join("");
 
@@ -327,8 +323,11 @@ p{color:#d0dce5;line-height:1.7}
 .call{background:#087fc0;color:#fff}
 .whatsapp{background:#16a34a;color:#fff}
 .email{background:#fff;color:#102638}
-footer{margin-top:25px;padding-top:18px;border-top:1px solid #ffffff25;
-color:#b5c5d0;font-size:12px;line-height:1.8}
+footer{
+  margin-top:25px;padding-top:18px;
+  border-top:1px solid #ffffff25;
+  color:#b5c5d0;font-size:12px;line-height:1.8
+}
 </style>
 </head>
 <body>
@@ -343,7 +342,10 @@ color:#b5c5d0;font-size:12px;line-height:1.8}
 </div>
 <h3 class="contact-title">Contact Administrator for Renewal</h3>
 ${phoneButtons}
-<a class="contact-btn email" href="mailto:${email}?subject=Subscription%20Renewal%20Request">Email for Renewal</a>
+<a class="contact-btn email"
+ href="mailto:${email}?subject=Subscription%20Renewal%20Request">
+Email for Renewal
+</a>
 <footer>
 <strong>${name}</strong><br>
 Email: ${email}<br>
@@ -371,44 +373,46 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // Admin and renewal routes remain available.
   if (isAdminPath(path)) {
     return context.next();
   }
 
-  // Static assets and API routes are not subscription pages.
   if (isAssetOrApi(path)) {
     return context.next();
   }
 
   const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+  const mapping = DOMAIN_MAP[hostname];
 
-  let customerId = DOMAIN_MAP[hostname];
-
-  // GitHub Pages repository path belongs to customer1.
-  if (
-    hostname === "ajayhasdapadmob.github.io" &&
-    path.startsWith("/RB-Tech-Solution-Electric-")
-  ) {
-    customerId = "customer1";
+  if (!mapping) {
+    return context.next();
   }
 
-  // Roshani mapping is not yet confirmed.
-  if (!customerId) {
+  // GitHub Pages hostname is shared by many repositories.
+  if (
+    hostname === "ajayhasdapadmob.github.io" &&
+    !path.startsWith("/RB-Tech-Solution-Electric-/")
+  ) {
     return context.next();
   }
 
   try {
     const token = await getAccessToken(context.env);
 
-    // Verify the website document.
+    // Verify website configuration.
     const websiteDoc = await getDocument(
-      `publicWebsites/${encodeURIComponent(hostname)}`,
+      `publicWebsites/${encodeURIComponent(mapping.websiteDocId)}`,
       token
     );
 
     if (!websiteDoc) {
-      return context.next();
+      return new Response("Website mapping not found.", {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain; charset=UTF-8",
+          "Cache-Control": "no-store"
+        }
+      });
     }
 
     const websiteFields = getFields(websiteDoc);
@@ -424,22 +428,22 @@ export async function onRequest(context) {
     );
 
     if (
-      mappedCustomerId !== customerId ||
+      mappedCustomerId !== mapping.customerId ||
       (mappedDomain && mappedDomain.toLowerCase() !== hostname) ||
       !getBoolean(websiteFields, "active", false) ||
       !getBoolean(websiteFields, "domainVerified", false)
     ) {
-      return blockedPage(customerId);
+      return blockedPage(mapping.customerId);
     }
 
-    // Read the customer's actual subscription document.
+    // Read customer subscription.
     const customerDoc = await getDocument(
-      `customers/${encodeURIComponent(customerId)}`,
+      `customers/${encodeURIComponent(mapping.customerId)}`,
       token
     );
 
     if (!customerDoc) {
-      return blockedPage(customerId);
+      return blockedPage(mapping.customerId);
     }
 
     const customerFields = getFields(customerDoc);
@@ -459,7 +463,7 @@ export async function onRequest(context) {
       !expiry ||
       expiry <= Date.now()
     ) {
-      return blockedPage(customerId);
+      return blockedPage(mapping.customerId);
     }
 
     return context.next();
@@ -467,7 +471,6 @@ export async function onRequest(context) {
   } catch (error) {
     console.error("Subscription middleware error:", error);
 
-    // Fail closed for mapped customer websites.
     return new Response(
       "Website verification is temporarily unavailable. Please try again later.",
       {
