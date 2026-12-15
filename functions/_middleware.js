@@ -34,9 +34,25 @@ const COMPANIES = {
    DOMAIN MAPPING
 ========================================= */
 
+
 const DOMAIN_MAP = {
-  "intelloelectric.com": "intelloelectric",
-  "ajayhasdapadmob.github.io": "customer1"
+  // Intello Electric
+  "intelloelectric.com": {
+    customerId: "intelloelectric",
+    websiteDocId: "intelloelectric.com"
+  },
+
+  // Roshani Power Services - Cloudflare Pages
+  "rb-tech-solution-electric.pages.dev": {
+    customerId: "roshanipowerservices",
+    websiteDocId: "roshanipowerservice"
+  },
+
+  // RB Tech Solution - GitHub Pages
+  "ajayhasdapadmob.github.io": {
+    customerId: "customer1",
+    websiteDocId: "ajayhasdapadmob.github.io"
+  }
 };
 
 /* =========================================
