@@ -484,21 +484,25 @@ function renderTrendingProducts() {
     return;
   }
 
-  const trendingProducts = allProducts.filter(product =>
-    product.trending === true ||
-    product.isTrending === true ||
-    product.isNew === true
-  );
+  const trendingProducts = allProducts.filter(isTrending);
 
-  if (!trendingProducts.length) {
-    grid.innerHTML =
-      "<p>Trending products are currently unavailable.</p>";
-    return;
-  }
+  grid.innerHTML = trendingProducts.length
+    ? trendingProducts.map((product, index) => {
+        let html = productCardHTML(product);
 
-  grid.innerHTML = trendingProducts
-    .map(product => productCardHTML(product))
-    .join("");
+        if (index < 2) {
+          html = html.replace(
+            'loading="lazy"',
+            'loading="eager"'
+          ).replace(
+            'fetchpriority="low"',
+            'fetchpriority="high"'
+          );
+        }
+
+        return html;
+      }).join("")
+    : "<p>No trending products available right now.</p>";
 }
 /* ================= SEARCH AND FILTER ================= */
 
