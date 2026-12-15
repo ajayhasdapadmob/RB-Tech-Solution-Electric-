@@ -3,7 +3,46 @@ const PROJECT_ID = "rb-tech-solution";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SCOPE = "https://www.googleapis.com/auth/datastore";
 
-// Admin pages ko subscription expiry se exempt rakhein
+/* =========================================
+   COMPANY CONFIGURATION
+========================================= */
+
+const COMPANIES = {
+  intelloelectric: {
+    name: "INTELLO ELECTRIC",
+    logo: "https://intelloelectric.com/images/products/intello-logo.png",
+    email: "ajayhasda623@gmail.com",
+    phones: ["9663116089", "9353689775"]
+  },
+
+  roshanipowerservices: {
+    name: "ROSHANI POWER SERVICES",
+    logo: "/images/roshani-power-services-logo.png",
+    email: "roshanipowerservice@gmail.com",
+    phones: ["9606140897"]
+  },
+
+  customer1: {
+    name: "RB TECH SOLUTION",
+    logo: "/rb-tech-logo.svg",
+    email: "ajayhasda623@gmail.com",
+    phones: ["9663116089", "9353689775"]
+  }
+};
+
+/* =========================================
+   DOMAIN MAPPING
+========================================= */
+
+const DOMAIN_MAP = {
+  "intelloelectric.com": "intelloelectric",
+  "ajayhasdapadmob.github.io": "customer1"
+};
+
+/* =========================================
+   PATH HELPERS
+========================================= */
+
 function isAdminPath(path) {
   const allowed = [
     "/customer-admin",
@@ -21,14 +60,18 @@ function isAdminPath(path) {
   return allowed.includes(path);
 }
 
-// Static assets aur APIs ko allow karein
 function isAssetOrApi(path) {
   if (path.startsWith("/api/")) return true;
 
   return /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|eot|map)$/i.test(path);
 }
 
-function base64UrlBytes(bytes) {
+/* =========================================
+   BASE64 / JWT HELPERS
+========================================= */
+
+function base64UrlEncode(value) {
+  const bytes = new TextEncoder().encode(value);
   let binary = "";
 
   for (const byte of bytes) {
@@ -41,63 +84,51 @@ function base64UrlBytes(bytes) {
     .replace(/=+$/, "");
 }
 
-function base64UrlJson(value) {
-  return base64UrlBytes(
-    new TextEncoder().encode(JSON.stringify(value))
-  );
-}
-
-// Private key ko PKCS8 bytes mein convert karein
 function pemToBytes(pem) {
-  if (typeof pem !== "string" || !pem.trim()) {
-    throw new Error("Service account private_key is missing");
-  }
-
-  const normalized = pem.replace(/\\n/g, "\n");
-
-  const clean = normalized
+  const base64 = pem
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/[\r\n\s]/g, "");
+    .replace(/\s/g, "");
 
-  return Uint8Array.from(
-    atob(clean),
-    c => c.charCodeAt(0)
-  );
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return bytes.buffer;
 }
 
-// Firebase OAuth access token
-async function getAccessToken(account) {
-  if (
-    account.type !== "service_account" ||
-    !account.client_email ||
-    !account.private_key ||
-    !account.private_key_id
-  ) {
-    throw new Error("Invalid Firebase service account JSON fields");
+/* =========================================
+   FIREBASE ACCESS TOKEN
+========================================= */
+
+async function getAccessToken(env) {
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    throw new Error("Firebase service account secret is missing.");
   }
+
+  const account = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
 
   const now = Math.floor(Date.now() / 1000);
 
-  const header = {
+  const header = base64UrlEncode(JSON.stringify({
     alg: "RS256",
-    typ: "JWT",
-    kid: account.private_key_id
-  };
+    typ: "JWT"
+  }));
 
-  const payload = {
+  const claim = base64UrlEncode(JSON.stringify({
     iss: account.client_email,
     scope: SCOPE,
     aud: TOKEN_URL,
     iat: now,
     exp: now + 3600
-  };
+  }));
 
-  const unsigned =
-    base64UrlJson(header) + "." +
-    base64UrlJson(payload);
+  const unsignedToken = `${header}.${claim}`;
 
-  const key = await crypto.subtle.importKey(
+  const privateKey = await crypto.subtle.importKey(
     "pkcs8",
     pemToBytes(account.private_key),
     {
@@ -110,13 +141,13 @@ async function getAccessToken(account) {
 
   const signature = await crypto.subtle.sign(
     "RSASSA-PKCS1-v1_5",
-    key,
-    new TextEncoder().encode(unsigned)
+    privateKey,
+    new TextEncoder().encode(unsignedToken)
   );
 
-  const assertion =
-    unsigned + "." +
-    base64UrlBytes(new Uint8Array(signature));
+  const jwt = `${unsignedToken}.${base64UrlEncode(
+    String.fromCharCode(...new Uint8Array(signature))
+  )}`;
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -124,347 +155,312 @@ async function getAccessToken(account) {
       "Content-Type": "application/x-www-form-urlencoded"
     },
     body: new URLSearchParams({
-      grant_type:
-        "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt
     })
   });
 
+  if (!response.ok) {
+    throw new Error("Firebase authentication failed.");
+  }
+
   const result = await response.json();
 
-  if (!response.ok || !result.access_token) {
-    console.error("Firebase Auth Error:", {
-      status: response.status,
-      error: result.error,
-      description: result.error_description
-    });
-
-    throw new Error(
-      `Firebase authentication failed: HTTP ${response.status}`
-    );
+  if (!result.access_token) {
+    throw new Error("Firebase access token unavailable.");
   }
 
   return result.access_token;
 }
 
-// Firestore document fetch
-async function getDocument(path, token) {
-  const response = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${path}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    }
-  );
+/* =========================================
+   FIRESTORE DOCUMENT READER
+========================================= */
 
-  if (response.status === 404) {
-    return null;
-  }
+async function getDocument(path, token) {
+  const url =
+    `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}` +
+    `/databases/(default)/documents/${path}`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (response.status === 404) return null;
 
   if (!response.ok) {
-    const errorText = await response.text();
-
-    console.error("Firestore Error:", {
-      status: response.status,
-      path,
-      response: errorText.slice(0, 1000)
-    });
-
-    throw new Error(
-      `Firestore request failed: HTTP ${response.status}`
-    );
+    throw new Error(`Firestore read failed: ${response.status}`);
   }
 
   return response.json();
 }
 
+/* =========================================
+   FIRESTORE FIELD HELPERS
+========================================= */
 
-// Blocked page
-function blockedPage(message) {
-  return new Response(`<!DOCTYPE html>
+function getFields(document) {
+  return document?.fields || {};
+}
+
+function getString(fields, key, fallback = "") {
+  const value = fields[key];
+
+  if (!value) return fallback;
+
+  return value.stringValue ??
+    value.referenceValue ??
+    fallback;
+}
+
+function getBoolean(fields, key, fallback = false) {
+  const value = fields[key];
+
+  if (!value) return fallback;
+
+  return value.booleanValue === true;
+}
+
+function getTimestamp(fields, key) {
+  const value = fields[key];
+
+  if (!value) return null;
+
+  const raw = value.timestampValue;
+
+  if (!raw) return null;
+
+  const time = new Date(raw).getTime();
+
+  return Number.isFinite(time) ? time : null;
+}
+
+/* =========================================
+   EXPIRED PAGE
+========================================= */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function blockedPage(customerId) {
+  const company =
+    COMPANIES[customerId] || COMPANIES.customer1;
+
+  const phones = company.phones;
+
+  const whatsapp = number =>
+    `https://wa.me/91${number}?text=Hello%2C%20my%20website%20subscription%20has%20expired.%20Please%20help%20me%20renew.`;
+
+  const phoneButtons = phones.map(number => `
+    <a class="contact-btn call"
+       href="tel:+91${number}">
+       Call Now – ${number}
+    </a>
+    <a class="contact-btn whatsapp"
+       href="${whatsapp(number)}"
+       target="_blank"
+       rel="noopener noreferrer">
+       WhatsApp – ${number}
+    </a>
+  `).join("");
+
+  const name = escapeHTML(company.name);
+  const email = escapeHTML(company.email);
+  const logo = escapeHTML(company.logo);
+
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>Website Subscription Expired | ROSHANI POWER SERVICES</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071b2b">
+<title>Subscription Expired | ${name}</title>
 <style>
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:#071b2b;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  text-align:center
+  margin:0;min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px;
+  background:linear-gradient(135deg,#061522,#123d55);
+  color:#fff;font-family:Arial,sans-serif
 }
-
 .card{
-  max-width:480px;
-  width:100%;
-  padding:35px 25px;
-  background:#102b40;
-  border-radius:16px;
-  box-shadow:0 12px 40px #0005
+  width:100%;max-width:520px;padding:35px 25px;
+  text-align:center;background:#ffffff12;
+  border:1px solid #ffffff25;border-radius:20px;
+  box-shadow:0 15px 50px #0005
 }
-
-h1{
-  font-size:26px;
-  margin:0 0 15px
-}
-
-p{
-  color:#c9d8e3;
-  line-height:1.7
-}
-
-.brand{
-  color:#20c878;
-  font-weight:bold;
-  margin-bottom:22px;
-  font-size:18px
-}
-
-.contact-details{
-  margin:25px 0;
-  padding:18px;
-  background:#0a2032;
-  border-radius:12px;
-  text-align:left;
-  line-height:2
-}
-
-.contact-details a{
-  color:#20c878;
-  text-decoration:none;
-  overflow-wrap:anywhere
-}
-
-.contact-title{
-  text-align:center;
-  font-weight:bold;
-  color:#fff;
-  margin-bottom:12px
-}
-
+.logo{max-width:190px;max-height:75px;object-fit:contain;margin-bottom:20px}
+h1{font-size:27px;color:#ffbd45;margin-bottom:15px}
+p{color:#d0dce5;line-height:1.7}
+.notice{padding:16px;background:#ffffff12;border-radius:12px;margin:22px 0}
+.contact-title{margin:20px 0}
 .contact-btn{
-  display:block;
-  width:100%;
-  padding:14px;
-  margin-top:12px;
-  background:#128c45;
-  color:#fff;
-  text-decoration:none;
-  font-weight:bold;
-  border-radius:8px
+  display:block;padding:15px;margin:12px 0;
+  border-radius:10px;text-decoration:none;font-weight:bold
 }
-
-.contact-btn:hover{
-  background:#0e7138
-}
-
-.email-btn{
-  background:#1769aa
-}
+.call{background:#087fc0;color:#fff}
+.whatsapp{background:#16a34a;color:#fff}
+.email{background:#fff;color:#102638}
+footer{margin-top:25px;padding-top:18px;border-top:1px solid #ffffff25;
+color:#b5c5d0;font-size:12px;line-height:1.8}
 </style>
 </head>
-
 <body>
-<div class="card">
-
-  <div class="brand">ROSHANI POWER SERVICES</div>
-
-  <h1>Website Subscription Expired</h1>
-
-  <p>
-    This website subscription has expired.
-    Please contact the administrator for renewal.
-  </p>
-
-  <div class="contact-details">
-
-    <div class="contact-title">
-      ADMINISTRATOR CONTACT DETAILS
-    </div>
-
-    <div>
-      Email:
-      <a href="mailto:ajayhasda623@gmail.com">
-        ajayhasda623@gmail.com
-      </a>
-    </div>
-
-    <div>
-      Mobile:
-      <a href="tel:9663116089">9663116089</a>,
-      <a href="tel:9353689775">9353689775</a>
-    </div>
-
-    <div>
-      WhatsApp:
-      <a href="https://wa.me/919663116089">9663116089</a>,
-      <a href="https://wa.me/919353689775">9353689775</a>
-    </div>
-
-  </div>
-
-  <a class="contact-btn"
-     href="https://wa.me/919663116089"
-     target="_blank"
-     rel="noopener">
-    CONTACT ADMINISTRATOR – 1
-  </a>
-
-  <a class="contact-btn"
-     href="https://wa.me/919353689775"
-     target="_blank"
-     rel="noopener">
-    CONTACT ADMINISTRATOR – 2
-  </a>
-
-  <a class="contact-btn email-btn"
-     href="mailto:ajayhasda623@gmail.com">
-    CONTACT BY EMAIL
-  </a>
-
+<main class="card">
+<img class="logo" src="${logo}" alt="${name}"
+ onerror="this.style.display='none'">
+<h1>Subscription Expired</h1>
+<p>Your website subscription has expired. Please contact our administrator to renew your subscription and continue using the service.</p>
+<div class="notice">
+<strong>Website Temporarily Unavailable</strong>
+<p>This website's subscription has expired. Please contact the administrator to renew the subscription.</p>
 </div>
+<h3 class="contact-title">Contact Administrator for Renewal</h3>
+${phoneButtons}
+<a class="contact-btn email" href="mailto:${email}?subject=Subscription%20Renewal%20Request">Email for Renewal</a>
+<footer>
+<strong>${name}</strong><br>
+Email: ${email}<br>
+© 2026 ${name}. All Rights Reserved.
+</footer>
+</main>
 </body>
-</html>`, {
-    status: 403,
+</html>`;
+
+  return new Response(html, {
+    status: 200,
     headers: {
       "Content-Type": "text/html; charset=UTF-8",
       "Cache-Control": "no-store, no-cache, must-revalidate"
     }
   });
 }
-// Main middleware
-export async function onRequest(context) {
-  const { request, env } = context;
-  const url = new URL(request.url);
-  const path = url.pathname.toLowerCase();
 
-  // Admin aur API routes accessible rahenge
-  if (isAdminPath(path) || isAssetOrApi(path)) {
+/* =========================================
+   MAIN MIDDLEWARE
+========================================= */
+
+export async function onRequest(context) {
+  const request = context.request;
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  // Admin and renewal routes remain available.
+  if (isAdminPath(path)) {
     return context.next();
   }
 
-  const hostname = url.hostname
-    .toLowerCase()
-    .replace(/^www\./, "");
+  // Static assets and API routes are not subscription pages.
+  if (isAssetOrApi(path)) {
+    return context.next();
+  }
+
+  const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+
+  let customerId = DOMAIN_MAP[hostname];
+
+  // GitHub Pages repository path belongs to customer1.
+  if (
+    hostname === "ajayhasdapadmob.github.io" &&
+    path.startsWith("/RB-Tech-Solution-Electric-")
+  ) {
+    customerId = "customer1";
+  }
+
+  // Roshani mapping is not yet confirmed.
+  if (!customerId) {
+    return context.next();
+  }
 
   try {
-    if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-      throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON secret missing");
-    }
+    const token = await getAccessToken(context.env);
 
-    let account;
-
-    try {
-      account = JSON.parse(
-        env.FIREBASE_SERVICE_ACCOUNT_JSON
-      );
-    } catch {
-      throw new Error("Firebase service account secret is not valid JSON");
-    }
-
-    const token = await getAccessToken(account);
-
-    // Domain mapping
-    const website = await getDocument(
+    // Verify the website document.
+    const websiteDoc = await getDocument(
       `publicWebsites/${encodeURIComponent(hostname)}`,
       token
     );
 
-    // Unmapped hosts ko existing behavior ke saath allow karein
-    if (!website) {
-      console.log("No website mapping found:", hostname);
+    if (!websiteDoc) {
       return context.next();
     }
 
-    const websiteFields = website.fields || {};
+    const websiteFields = getFields(websiteDoc);
 
-    const mappedDomain =
-      websiteFields.domain?.stringValue?.toLowerCase();
+    const mappedCustomerId = getString(
+      websiteFields,
+      "customerId"
+    );
+
+    const mappedDomain = getString(
+      websiteFields,
+      "domain"
+    );
 
     if (
-      websiteFields.active?.booleanValue !== true ||
-      websiteFields.domainVerified?.booleanValue !== true ||
-      mappedDomain !== hostname
+      mappedCustomerId !== customerId ||
+      (mappedDomain && mappedDomain.toLowerCase() !== hostname) ||
+      !getBoolean(websiteFields, "active", false) ||
+      !getBoolean(websiteFields, "domainVerified", false)
     ) {
-      console.error("Website mapping inactive or invalid:", hostname);
-
-      return blockedPage(
-        "This website is currently inactive or its domain is not verified."
-      );
+      return blockedPage(customerId);
     }
 
-    const customerId =
-      websiteFields.customerId?.stringValue;
-
-    if (!customerId) {
-      throw new Error("Customer ID missing in website mapping");
-    }
-
-    // Customer subscription
-    const customer = await getDocument(
+    // Read the customer's actual subscription document.
+    const customerDoc = await getDocument(
       `customers/${encodeURIComponent(customerId)}`,
       token
     );
 
-    if (!customer) {
-      return blockedPage(
-        "Website subscription information is unavailable."
-      );
+    if (!customerDoc) {
+      return blockedPage(customerId);
     }
 
-    const customerFields = customer.fields || {};
+    const customerFields = getFields(customerDoc);
 
-    const status =
-      customerFields.status?.stringValue?.toLowerCase();
+    const status = getString(
+      customerFields,
+      "status"
+    ).toLowerCase();
 
-    const expiry =
-      customerFields.subscriptionExpiry?.timestampValue;
-
-    const expiryTime = expiry
-      ? Date.parse(expiry)
-      : NaN;
+    const expiry = getTimestamp(
+      customerFields,
+      "subscriptionExpiry"
+    );
 
     if (
       status !== "active" ||
-      !Number.isFinite(expiryTime) ||
-      expiryTime <= Date.now()
+      !expiry ||
+      expiry <= Date.now()
     ) {
-      console.log("Subscription inactive or expired:", {
-        customerId,
-        status,
-        expiry
-      });
-
-      return blockedPage(
-        "This website's subscription has expired. Please contact the administrator to renew the subscription."
-      );
+      return blockedPage(customerId);
     }
-
-    // Active subscription: public website allowed
-    console.log("Website subscription verified:", hostname);
 
     return context.next();
 
   } catch (error) {
-    console.error("Website subscription verification failed:", {
-      message: error?.message,
-      stack: error?.stack
-    });
+    console.error("Subscription middleware error:", error);
 
-    return blockedPage(
-      "We are temporarily unable to verify this website. Please contact the administrator."
+    // Fail closed for mapped customer websites.
+    return new Response(
+      "Website verification is temporarily unavailable. Please try again later.",
+      {
+        status: 503,
+        headers: {
+          "Content-Type": "text/plain; charset=UTF-8",
+          "Cache-Control": "no-store"
+        }
+      }
     );
   }
 }
