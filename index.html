@@ -562,6 +562,20 @@
         height: 250px;
       }
     }
+    
+/* PUBLIC WEBSITE MARKETING SECTION VISIBILITY */
+#videos,
+#gallery,
+#printPress {
+  display: none !important;
+}
+
+body.show-videos #videos,
+body.show-gallery #gallery,
+body.show-print-press #printPress {
+  display: block !important;
+}
+
   </style>
   <link rel="stylesheet" href="premium.css">
 
@@ -635,16 +649,18 @@
           </div>
         </div>
 
-        <div class="nav-dropdown">
-          <a href="#marketing" class="dropdown-toggle">Marketing</a>
-          <div class="dropdown-menu">
-            <a href="#companyNews">Company News</a>
-            <a href="#brochures">Product Brochures</a>
-            <a href="#videos">Videos</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#printPress">Print & Press</a>
-          </div>
-        </div>
+        
+<div class="nav-dropdown">
+  <a href="#marketing" class="dropdown-toggle">Marketing</a>
+  <div class="dropdown-menu">
+    <a href="#companyNews">Company News</a>
+    <a href="#brochures">Product Brochures</a>
+
+    <a href="#videos" class="marketing-videos-link">Videos</a>
+    <a href="#gallery" class="marketing-gallery-link">Gallery</a>
+    <a href="#printPress" class="marketing-print-link">Print & Press</a>
+  </div>
+</div>
 
         <div class="nav-dropdown">
           <a href="#solutions" class="dropdown-toggle">Solutions</a>
@@ -1257,11 +1273,36 @@
     })();
   </script>
 
+ 
   <!-- EXISTING APP JAVASCRIPT -->
   <script type="module" src="app.js"></script>
 
   <!-- PUBLIC MARKETING JAVASCRIPT -->
   <script type="module" src="marketing.js"></script>
+
+  <!-- MARKETING SECTION VISIBILITY SETTINGS -->
+  <script>
+    const marketingVisibility = {
+      videos: false,
+      gallery: false,
+      printPress: false
+    };
+
+    document.body.classList.toggle(
+      "show-videos",
+      marketingVisibility.videos
+    );
+
+    document.body.classList.toggle(
+      "show-gallery",
+      marketingVisibility.gallery
+    );
+
+    document.body.classList.toggle(
+      "show-print-press",
+      marketingVisibility.printPress
+    );
+  </script>
 
 </body>
 </html>
