@@ -1342,7 +1342,19 @@ async function resolveMarketingTenant() {
 
     return true;
   }
+  // ROSHANI POWER SERVICES - CLOUDFLARE PAGES
+  const isRoshaniCloudflareWebsite =
+    hostname === "rb-tech-solution-electric.pages.dev";
 
+  if (isRoshaniCloudflareWebsite) {
+    marketingTenantId = "roshanipowerservices";
+    marketingWebsiteMode = "customer";
+
+    console.log("Marketing tenant: ROSHANI POWER SERVICES");
+    console.log("Tenant ID:", marketingTenantId);
+
+    return true;
+  }
   // Existing legacy RB Tech Solution website
   const isLegacyWebsite =
     hostname === "rb-tech-solution-camera-pluse.pages.dev" ||
