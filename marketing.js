@@ -1138,7 +1138,7 @@ function renderHeroSlider(items = []) {
       img.style.height = "100%";
       img.style.maxWidth = "100%";
       img.style.maxHeight = "100%";
-      img.style.objectFit = "contain";
+      img.style.objectFit = "cover";
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
