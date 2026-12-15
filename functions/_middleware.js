@@ -82,8 +82,12 @@ function isAssetOrApi(path) {
    BASE64 HELPERS
 ========================================= */
 
+
 function base64UrlEncode(value) {
-  const bytes = new TextEncoder().encode(value);
+  const bytes = typeof value === "string"
+    ? new TextEncoder().encode(value)
+    : value;
+
   let binary = "";
 
   for (const byte of bytes) {
