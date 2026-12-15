@@ -20,8 +20,8 @@ const CUSTOMER_WEBSITES = {
     businessName: "ROSHANI POWER SERVICES",
     tagline: "Electrical | Transformer | Motor Services",
     logo: "images/roshani-power-services-logo.png",
-    phone: "919663116089",
-    email: "ajayhasda623@gmail.com",
+    phone: "919606140897",
+    email: "roshanipowerservice@gmail.com",
     address: "Mangalore, Karnataka, India",
     whatsappMessage: "Hello ROSHANI POWER SERVICES, I need more information.",
     privacyUrl: "privacy-policy.html"

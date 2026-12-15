@@ -370,70 +370,6 @@ function getCustomerStatus(customer) {
   return "Active";
 }
 
-// Keep every public website record linked to a customer in sync.
-async function syncPublicWebsiteBatch(batch, customerId, customerData, options = {}) {
-  const linkedSnapshot = await getDocs(
-    query(
-      collection(db, "publicWebsites"),
-      where("customerId", "==", customerId)
-    )
-  );
-
-  const websiteIds = new Set();
-
-  linkedSnapshot.forEach(item => websiteIds.add(item.id));
-
-  if (customerData.publicWebsiteId) {
-    websiteIds.add(String(customerData.publicWebsiteId));
-  }
-
-  if (customerData.customDomain) {
-    websiteIds.add(String(customerData.customDomain));
-  }
-
-  // Legacy Roshan website document uses a different ID from the customer ID.
-  if (customerId === "roshanipowerservices") {
-    websiteIds.add("roshanipowerservice");
-  }
-
-  (options.ensureIds || []).forEach(id => {
-    if (id) websiteIds.add(String(id));
-  });
-
-  (options.excludeIds || []).forEach(id => {
-    if (id) websiteIds.delete(String(id));
-  });
-
-  const expiryDate = getDate(customerData.subscriptionExpiry);
-  const subscriptionIsActive =
-    String(customerData.status || "").toLowerCase() === "active" &&
-    Boolean(expiryDate) &&
-    expiryDate.getTime() > Date.now();
-
-  const domainVerified = customerData.domainVerified === true;
-  const websiteActive =
-    customerData.websiteActive !== false &&
-    subscriptionIsActive &&
-    domainVerified;
-
-  websiteIds.forEach(websiteId => {
-    const websiteRef = doc(db, "publicWebsites", websiteId);
-
-    batch.set(websiteRef, {
-      customerId,
-      customDomain: customerData.customDomain || "",
-      websiteLogo: customerData.websiteLogo || "",
-      websiteActive: customerData.websiteActive !== false,
-      subscriptionExpiry: expiryDate
-        ? Timestamp.fromDate(expiryDate)
-        : null,
-      active: websiteActive,
-      domainVerified,
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-  });
-}
-
 // ========================================
 // MASTER ADMIN VERIFICATION
 // ========================================
@@ -1014,23 +950,31 @@ async function saveCustomerEdit(event) {
 
     batch.update(customerRef, updateData);
 
-    // Remove the old domain route when the customer changes domains.
+    // Preserve publicWebsites routing.
     if (domainChanged && oldDomain) {
       batch.delete(doc(db, "publicWebsites", oldDomain));
     }
 
-    const mergedCustomerData = {
-      ...oldCustomer,
-      ...updateData,
-      customDomain: domain,
-      domainVerified: domainChanged
-        ? false
-        : oldCustomer.domainVerified === true
-    };
+    if (domain) {
+      const publicWebsiteRef = doc(
+        db,
+        "publicWebsites",
+        domain
+      );
 
-    await syncPublicWebsiteBatch(batch, customerId, mergedCustomerData, {
-      excludeIds: domainChanged && oldDomain ? [oldDomain] : []
-    });
+      const domainVerified = domainChanged
+        ? false
+        : oldCustomer.domainVerified === true;
+
+      const websiteActive = oldCustomer.websiteActive !== false;
+
+      batch.set(publicWebsiteRef, {
+        customerId,
+        active: websiteActive && domainVerified,
+        domainVerified,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
 
     await batch.commit();
 
@@ -1359,19 +1303,20 @@ async function saveWebsiteSettings(event) {
       batch.delete(doc(db, "publicWebsites", oldDomain));
     }
 
-    const mergedCustomerData = {
-      ...oldCustomer,
-      ...updateData,
-      customDomain: domain,
-      websiteLogo: logo,
-      websiteActive,
-      domainVerified
-    };
+    if (domain) {
+      const publicWebsiteRef = doc(
+        db,
+        "publicWebsites",
+        domain
+      );
 
-    await syncPublicWebsiteBatch(batch, customerId, mergedCustomerData, {
-      ensureIds: domain ? [domain] : [],
-      excludeIds: oldDomain && oldDomain !== domain ? [oldDomain] : []
-    });
+      batch.set(publicWebsiteRef, {
+        customerId,
+        active: websiteActive && domainVerified,
+        domainVerified,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
 
     await batch.commit();
 
@@ -1744,14 +1689,6 @@ async function approveSubscriptionRequest(requestId, button) {
 
     const batch = writeBatch(db);
 
-    const renewalData = {
-      ...customer,
-      subscriptionStart: Timestamp.fromDate(extensionStart),
-      subscriptionExpiry: Timestamp.fromDate(newExpiry),
-      plan: customerPlan,
-      status: "active"
-    };
-
     batch.update(customerRef, {
       subscriptionStart: Timestamp.fromDate(extensionStart),
       subscriptionExpiry: Timestamp.fromDate(newExpiry),
@@ -1759,8 +1696,6 @@ async function approveSubscriptionRequest(requestId, button) {
       status: "active",
       updatedAt: serverTimestamp()
     });
-
-    await syncPublicWebsiteBatch(batch, request.customerId, renewalData);
 
     batch.update(requestRef, {
       status: "approved",

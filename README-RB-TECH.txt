@@ -7,7 +7,7 @@ Main categories: Switches & Sockets, LED Lighting, Wires & Cables, MCB/RCCB/DB, 
 Before publishing:
 1. Upload the contents of this folder to the new RB-Tech-Solution GitHub repository.
 2. Create a separate Cloudflare Pages project connected to that repository.
-3. Replace the logo/contact details when the customer confirms them. Existing contact details retained are +91 96631 16089 and ajayhasda623@gmail.com.
+3. Replace the logo/contact details when the customer confirms them. Existing contact details retained are +91 96061 40897 and roshanipowerservice@gmail.com.
 4. firebase.js currently retains the existing rb-tech-solution Firebase project. Public products and enquiries are scoped to customerId = customer1. This is separate from the Intello Electric customerId, but it is not a separate Firebase project. Create a new Firebase project and replace firebase.js if complete backend isolation is required.
 5. Confirm that customers/customer1 exists and contains the correct uid before testing enquiry submission.
 

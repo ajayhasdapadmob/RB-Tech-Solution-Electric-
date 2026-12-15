@@ -23,7 +23,7 @@ const MEDIA_API_BASE =
 const PUBLIC_BRAND_NAME = "ROSHANI POWER SERVICES";
 const ROSHANI_LOGO = "images/roshani-power-services-logo.png";
 const DEFAULT_IMAGE = "images/roshani-power-services-logo.png";
-const LEGACY_WHATSAPP_NUMBER = "919663116089";
+const LEGACY_WHATSAPP_NUMBER = "919606140897";
 
 let currentTenantId = null;
 let currentTenant = null;
@@ -239,8 +239,9 @@ function showExpiredWebsite() {
   `;
 }
 
-
 /* ================= TENANT RESOLVER ================= */
+
+
 
 async function resolveWebsiteTenant() {
   try {
@@ -265,22 +266,17 @@ async function resolveWebsiteTenant() {
       throw new Error("Website customer verification failed.");
     }
 
-    // Verify domain
-    if (config.domainVerified !== true) {
-      throw new Error("Website domain verification failed.");
+    if (
+      config.active !== true ||
+      config.domainVerified !== true
+    ) {
+      throw new Error("Website is inactive or domain is not verified.");
     }
 
-    // Check website active status
-    if (config.active !== true) {
-      websiteExpired = true;
-      return false;
-    }
-
-    // Check subscription expiry
     const expiry = config.subscriptionExpiry;
 
     if (!expiry || typeof expiry.toDate !== "function") {
-      throw new Error("Subscription expiry date is missing or invalid.");
+      throw new Error("Subscription expiry date is missing.");
     }
 
     if (expiry.toDate().getTime() <= Date.now()) {
@@ -290,7 +286,6 @@ async function resolveWebsiteTenant() {
 
     websiteExpired = false;
 
-    // Verified customer details
     currentTenant = {
       businessName: config.businessName || PUBLIC_BRAND_NAME,
       phone: config.phone || "",
@@ -455,50 +450,27 @@ function productCardHTML(product) {
 }
 
 
-
 function renderProducts() {
   const grid = document.getElementById("productGrid");
   if (!grid) return;
 
-  if (!filteredProducts.length) {
-    grid.innerHTML = "<p>No products found.</p>";
-    return;
-  }
+  grid.innerHTML = filteredProducts.length
+    ? filteredProducts.map((product, index) => {
+        let html = productCardHTML(product);
 
-  grid.innerHTML = filteredProducts.map((product, index) => {
-    let html = productCardHTML(product);
+        if (index < 2) {
+          html = html.replace(
+            'loading="lazy"',
+            'loading="eager"'
+          ).replace(
+            'fetchpriority="low"',
+            'fetchpriority="high"'
+          );
+        }
 
-    const loading = index < 4 ? "eager" : "lazy";
-    const priority = index < 2 ? "high" : "low";
-
-    html = html
-      .replace('loading="lazy"', `loading="${loading}"`)
-      .replace('fetchpriority="low"', `fetchpriority="${priority}"`);
-
-    return html;
-  }).join("");
-}
-
-/* ================= TRENDING PRODUCTS ================= */
-
-function renderTrendingProducts() {
-  const grid = document.getElementById("trendingGrid");
-
-  if (!grid) return;
-
-  const trendingProducts = allProducts.filter(product =>
-    isTrending(product)
-  );
-
-  if (!trendingProducts.length) {
-    grid.innerHTML =
-      "<p>Trending products are currently unavailable.</p>";
-    return;
-  }
-
-  grid.innerHTML = trendingProducts
-    .map(product => productCardHTML(product))
-    .join("");
+        return html;
+      }).join("")
+    : "<p>No products found.</p>";
 }
 
 /* ================= SEARCH AND FILTER ================= */
