@@ -1397,6 +1397,20 @@ async function resolveMarketingTenant() {
     return true;
   }
 
+  // ROSHANI POWER SERVICES - CUSTOM DOMAIN
+  const isRoshaniCustomDomain =
+    hostname === "roshanipowerservices.com";
+
+  if (isRoshaniCustomDomain) {
+    marketingTenantId = "roshanipowerservices";
+    marketingWebsiteMode = "customer";
+
+    console.log("Marketing tenant: ROSHANI POWER SERVICES");
+    console.log("Tenant ID:", marketingTenantId);
+
+    return true;
+  }
+
   // Other customer custom domains
   try {
     const websiteRef = doc(db, "publicWebsites", hostname);
