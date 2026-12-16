@@ -531,3 +531,11 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
     height: 220px;
   }
 }
+/* Trending Badge - Smaller Size */
+.trending-badge,
+.trending-label {
+  font-size: 10px !important;
+  padding: 3px 7px !important;
+  line-height: 1.2 !important;
+  border-radius: 4px !important;
+}
