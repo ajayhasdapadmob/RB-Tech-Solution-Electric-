@@ -201,3 +201,308 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
   color: #000 !important;
   -webkit-text-fill-color: #000 !important;
 }
+
+/* =========================================
+   ROSHANI - PREMIUM PRODUCT DETAILS DESIGN
+========================================= */
+
+#productModal {
+  padding: 15px;
+  background: rgba(3, 15, 25, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+#modalContent {
+  width: min(1200px, 100%);
+  max-height: 94vh;
+  padding: 30px;
+  border-radius: 16px;
+  overflow-y: auto;
+  background: #ffffff;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.25);
+}
+
+#modalClose {
+  position: sticky;
+  top: 0;
+  float: right;
+  margin: -12px -10px 5px 12px;
+  width: 40px;
+  height: 40px;
+  background: #075985;
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 25px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.18);
+}
+
+/* Main two-column layout */
+
+.rb-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.85fr);
+  gap: 25px;
+  align-items: start;
+  clear: both;
+}
+
+.rb-detail-main {
+  min-width: 0;
+}
+
+.rb-detail-header {
+  padding: 8px 0 18px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e2edf3;
+}
+
+.rb-detail-header h2 {
+  color: #071b2b;
+  font-size: 27px;
+  line-height: 1.3;
+}
+
+/* Product image and summary */
+
+.rb-detail-product {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.rb-detail-photo {
+  min-width: 0;
+  min-height: 280px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  background: #f3f8fa;
+  border: 1px solid #e0eaf0;
+  border-radius: 12px;
+}
+
+.rb-detail-photo img {
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+}
+
+.rb-detail-summary {
+  min-width: 0;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.rb-detail-summary h3 {
+  color: #071b2b;
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.rb-detail-summary p {
+  margin: 8px 0;
+  color: #526577;
+  line-height: 1.7;
+}
+
+/* Detail sections */
+
+.rb-detail-section {
+  padding: 22px;
+  margin: 20px 0;
+  background: #ffffff;
+  border: 1px solid #dce8ef;
+  border-radius: 11px;
+}
+
+.rb-detail-section h3 {
+  color: #075985;
+  font-size: 20px;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e8f5fb;
+}
+
+.rb-detail-section p,
+.rb-detail-section li {
+  color: #425466;
+  line-height: 1.75;
+}
+
+.rb-detail-section ul {
+  padding-left: 22px;
+}
+
+/* Technical specification table */
+
+.rb-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.rb-spec-table th,
+.rb-spec-table td {
+  padding: 12px 14px;
+  border: 1px solid #dce8ef;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.rb-spec-table th {
+  width: 35%;
+  color: #075985;
+  background: #eaf5fa;
+  font-weight: 700;
+}
+
+.rb-spec-table td {
+  color: #263746;
+  background: #ffffff;
+  white-space: pre-line;
+}
+
+.rb-spec-table tr:nth-child(even) td {
+  background: #f7fafc;
+}
+
+/* Right-side enquiry form */
+
+.rb-rfi-column {
+  min-width: 0;
+  padding: 23px;
+  background: #f3f8fa;
+  border: 1px solid #d9e8ef;
+  border-top: 4px solid #087fbd;
+  border-radius: 12px;
+  position: sticky;
+  top: 12px;
+}
+
+.rb-rfi-column h3 {
+  color: #075985;
+  font-size: 21px;
+  margin-bottom: 16px;
+}
+
+/* Form fields */
+
+.rb-rfi-column input,
+.rb-rfi-column select,
+.rb-rfi-column textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  margin: 6px 0;
+  padding: 11px 12px;
+  color: #263746;
+  background: #ffffff;
+  border: 1px solid #d2e0e8;
+  border-radius: 7px;
+  outline: none;
+}
+
+.rb-rfi-column textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.rb-rfi-column input:focus,
+.rb-rfi-column select:focus,
+.rb-rfi-column textarea:focus {
+  border-color: #087fbd;
+  box-shadow: 0 0 0 3px rgba(8, 127, 189, .12);
+}
+
+.rb-phone-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rb-phone-row select {
+  flex: 0 0 105px;
+}
+
+.rb-phone-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Form buttons */
+
+.rb-rfi-column button {
+  min-height: 45px;
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 700;
+}
+
+.rb-rfi-column button[type="submit"] {
+  width: 100%;
+  margin-top: 12px;
+  color: #ffffff;
+  background: #087fbd;
+}
+
+.rb-rfi-column button[type="submit"]:hover {
+  background: #075985;
+}
+
+.rb-rfi-column button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Mobile layout */
+
+@media (max-width: 800px) {
+  #productModal {
+    padding: 5px;
+  }
+
+  #modalContent {
+    max-height: 96vh;
+    padding: 20px 14px;
+    border-radius: 10px;
+  }
+
+  .rb-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .rb-detail-product {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .rb-detail-photo {
+    min-height: 210px;
+  }
+
+  .rb-detail-photo img {
+    height: 210px;
+  }
+
+  .rb-rfi-column {
+    position: static;
+    padding: 17px;
+  }
+
+  .rb-detail-header h2 {
+    font-size: 22px;
+  }
+
+  .rb-spec-table th,
+  .rb-spec-table td {
+    padding: 9px;
+    font-size: 12px;
+  }
+}
