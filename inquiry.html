@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,7 +58,7 @@
     .brand-logo {
       width: 320px;
       height: 140px;
-      max-width: none;
+      max-width: 100%;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
@@ -188,6 +187,13 @@
       color: #e33b3b;
     }
 
+    .office-hint {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #687985;
+      margin-top: -2px;
+    }
+
     .privacy-row {
       display: flex;
       align-items: flex-start;
@@ -248,44 +254,82 @@
       background: #fdecec;
     }
 
-    .contact-details {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin-top: 25px;
+    /* OFFICE CONTACT CARDS */
+
+    .office-section {
+      margin-top: 35px;
     }
 
-    .contact-box {
-      background: #f1f8fa;
-      border: 1px solid #e0edef;
-      padding: 17px;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .contact-box strong {
-      display: block;
+    .office-section h2 {
       color: var(--navy);
-      margin-bottom: 7px;
+      text-align: center;
+      font-size: 23px;
+      margin: 0 0 8px;
     }
 
-    .contact-box a {
+    .office-intro {
+      text-align: center;
+      color: #687985;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    .office-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .office-card {
+      background: #f1f8fa;
+      border: 1px solid #dcebed;
+      border-radius: 12px;
+      padding: 21px;
+      min-width: 0;
+    }
+
+    .office-card h3 {
+      color: var(--navy);
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    .office-card p {
+      margin: 9px 0;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .office-card strong {
+      color: var(--navy);
+    }
+
+    .office-card a {
       color: #087f87;
       text-decoration: none;
       overflow-wrap: anywhere;
     }
 
-    .location-box {
-      padding: 12px 17px !important;
+    .office-card a:hover {
+      text-decoration: underline;
     }
 
-    .location-map {
-      display: block;
-      width: 100%;
-      height: 42px;
-      border: 0;
+    .office-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 13px;
+      background: var(--navy);
+      color: white !important;
       border-radius: 6px;
-      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none !important;
+    }
+
+    .office-link:hover {
+      background: #10465a;
     }
 
     .inquiry-footer {
@@ -338,7 +382,7 @@
         grid-column: auto;
       }
 
-      .contact-details {
+      .office-grid {
         grid-template-columns: 1fr;
       }
 
@@ -523,6 +567,30 @@
           >
         </div>
 
+        <!-- PREFERRED OFFICE -->
+
+        <div class="form-group full">
+
+          <label for="inquiryOffice">
+            Preferred Office <span class="required">*</span>
+          </label>
+
+          <select
+            id="inquiryOffice"
+            name="officeLocation"
+            required
+          >
+            <option value="">Select Head Office or Branch Office</option>
+            <option value="Head Office">Head Office</option>
+            <option value="Branch Office">Branch Office</option>
+          </select>
+
+          <span class="office-hint">
+            Select the office you would like to contact regarding your inquiry.
+          </span>
+
+        </div>
+
         <div class="form-group full">
           <label for="websiteInquiryProduct">
             Product / Service <span class="required">*</span>
@@ -593,33 +661,98 @@
 
     </form>
 
-    <div class="contact-details">
+    <!-- HEAD OFFICE AND BRANCH OFFICE DETAILS -->
 
-      <div class="contact-box">
+    <section class="office-section">
 
-        <strong>📞 Phone / WhatsApp</strong>
+      <h2>Our Office Locations</h2>
 
-        <a
-          href="https://wa.me/919606140897"
-          target="_blank"
-          rel="noopener"
-        >+91 96061 40897</a>
+      <p class="office-intro">
+        Contact ROSHANI POWER SERVICES at either of our office locations.
+      </p>
+
+      <div class="office-grid">
+
+        <!-- HEAD OFFICE -->
+
+        <div class="office-card">
+
+          <h3>🏢 Head Office</h3>
+
+          <p>
+            <strong>Company:</strong><br>
+            ROSHANI POWER SERVICES
+          </p>
+
+          <p>
+            <strong>Phone / WhatsApp:</strong><br>
+            <a href="tel:+919606140897">+91 96061 40897</a>
+          </p>
+
+          <p>
+            <strong>Email:</strong><br>
+            <a href="mailto:roshanipowerservice@gmail.com">
+              roshanipowerservice@gmail.com
+            </a>
+          </p>
+
+          <a
+            class="office-link"
+            href="https://nearsearch.com/mulki/electrical-installation-service/roshani-power-services?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZnRzaAWPZLBleHRuA2FlbQIxMQBwZG9mAmZkaWQWUUPrnj8HnmFIqxD8yT0tPqQC6edyUXNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8VBuMtr7fx6XLTMxuDQmEAUrI1jJNRI3jhn4rRy554d-d2Uivwnj9KQX7XX_aem_zIfw4-zX705ljftSesaSLg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Head Office Location
+          </a>
+
+        </div>
+
+        <!-- BRANCH OFFICE -->
+
+        <div class="office-card">
+
+          <h3>🏢 Branch Office</h3>
+
+          <p>
+            <strong>Company:</strong><br>
+            ROSHANI POWER SERVICES
+          </p>
+
+          <p>
+            <strong>Address:</strong><br>
+            Plot No. 19, Karnad Industrial Area,<br>
+            KIADB Road, Kolnad, Mulki,<br>
+            Dakshina Kannada District,<br>
+            Karnataka - 574154
+          </p>
+
+          <p>
+            <strong>Phone:</strong><br>
+            <a href="tel:+918971556275">89715 56275</a><br>
+            <a href="tel:+919632570899">96325 70899</a>
+          </p>
+
+          <p>
+            <strong>Email:</strong><br>
+            <a href="mailto:roshanipowerservicesmulki@gmail.com">
+              roshanipowerservicesmulki@gmail.com
+            </a>
+          </p>
+
+          <a
+            class="office-link"
+            href="https://www.google.com/maps/search/?api=1&query=Plot+No.+19%2C+Karnad+Industrial+Area%2C+KIADB+Road%2C+Kolnad%2C+Mulki%2C+Dakshina+Kannada%2C+Karnataka+574154"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Branch Office Map
+          </a>
+
+        </div>
 
       </div>
 
-      <div class="contact-box">
-
-        <strong>✉️ Email</strong>
-
-        <a href="mailto:roshanipowerservice@gmail.com">
-          roshanipowerservice@gmail.com
-        </a>
-
-      </div>
-
-      <div class="contact-box location-box"><strong>📍 Service Area</strong><span>Please contact us to confirm service availability in your location.</span></div>
-
-    </div>
+    </section>
 
     <p style="text-align:center;font-size:12px;color:#687985;margin-top:22px;">
 
@@ -670,6 +803,29 @@
   // =====================================
 
   const CUSTOMER_ID = "customer1";
+
+
+  // =====================================
+  // OFFICE DETAILS
+  // =====================================
+
+  const OFFICE_DETAILS = {
+
+    "Head Office": {
+      address: "Head Office - ROSHANI POWER SERVICES. See NearSearch listing for location.",
+      phone: "+91 96061 40897",
+      email: "roshanipowerservice@gmail.com",
+      locationLink: "https://nearsearch.com/mulki/electrical-installation-service/roshani-power-services"
+    },
+
+    "Branch Office": {
+      address: "Plot No. 19, Karnad Industrial Area, KIADB Road, Kolnad, Mulki, Dakshina Kannada District, Karnataka - 574154",
+      phone: "89715 56275 / 96325 70899",
+      email: "roshanipowerservicesmulki@gmail.com",
+      locationLink: "https://www.google.com/maps/search/?api=1&query=Plot+No.+19%2C+Karnad+Industrial+Area%2C+KIADB+Road%2C+Kolnad%2C+Mulki%2C+Dakshina+Kannada%2C+Karnataka+574154"
+    }
+
+  };
 
 
   // =====================================
@@ -737,6 +893,17 @@
       // COLLECT FORM DATA
       // =====================================
 
+      const selectedOffice = document
+        .getElementById("inquiryOffice")
+        .value;
+
+      const officeDetails = OFFICE_DETAILS[selectedOffice];
+
+      if (!officeDetails) {
+        throw new Error("Please select a valid office.");
+      }
+
+
       const inquiryData = {
 
         customerId: CUSTOMER_ID,
@@ -773,6 +940,16 @@
           .getElementById("contactPincode")
           .value.trim(),
 
+        officeLocation: selectedOffice,
+
+        officeAddress: officeDetails.address,
+
+        officePhone: officeDetails.phone,
+
+        officeEmail: officeDetails.email,
+
+        officeLocationLink: officeDetails.locationLink,
+
         product: document
           .getElementById("websiteInquiryProduct")
           .value,
@@ -802,6 +979,7 @@
         !inquiryData.name ||
         !inquiryData.mobile ||
         !inquiryData.email ||
+        !inquiryData.officeLocation ||
         !inquiryData.product ||
         !inquiryData.message
       ) {
@@ -850,8 +1028,6 @@
 
       // =====================================
       // EMAIL TEMPLATE PARAMETERS
-      // These names must match EmailJS
-      // template variables.
       // =====================================
 
       const templateParams = {
@@ -871,6 +1047,16 @@
         city: inquiryData.city || "Not provided",
 
         pincode: inquiryData.pincode || "Not provided",
+
+        officeLocation: inquiryData.officeLocation,
+
+        officeAddress: inquiryData.officeAddress,
+
+        officePhone: inquiryData.officePhone,
+
+        officeEmail: inquiryData.officeEmail,
+
+        officeLocationLink: inquiryData.officeLocationLink,
 
         product: inquiryData.product,
 
@@ -985,8 +1171,7 @@
 
 
       // Inquiry is already saved.
-      // Reset form so customer does not
-      // accidentally submit the same inquiry again.
+      // Reset form without duplicating the inquiry.
 
       form.reset();
 
