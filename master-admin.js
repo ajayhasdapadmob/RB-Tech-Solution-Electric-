@@ -375,6 +375,8 @@ function getCustomerStatus(customer) {
 // ========================================
 
 async function checkMasterAdmin(user) {
+ console.log("Logged-in UID:", user.uid);
+console.log("Firebase Project:", db.app.options.projectId);
   if (!user?.uid) {
     throw new Error("Please login with your Master Admin account.");
   }
