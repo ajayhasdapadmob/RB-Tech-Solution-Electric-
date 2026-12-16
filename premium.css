@@ -94,3 +94,74 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
     -webkit-text-fill-color:#000000!important;
   }
 }
+
+/* FIX: CLEAR AND SHARP NAVIGATION TEXT */
+.site-header {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.site-header #mainNav,
+.site-header #mainNav a,
+.site-header #mainNav .nav-dropdown,
+.site-header #mainNav .dropdown-toggle {
+  opacity: 1 !important;
+  filter: none !important;
+  text-shadow: none !important;
+  -webkit-text-fill-color: #000000 !important;
+  color: #000000 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+}
+
+.site-header #mainNav > a,
+.site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+  background: #ffffff !important;
+  padding: 12px 11px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+}
+
+.site-header #mainNav > a:hover,
+.site-header #mainNav > .nav-dropdown > .dropdown-toggle:hover {
+  background: #eeeeee !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+.site-header .dropdown-menu,
+.site-header .mega-menu {
+  background: #ffffff !important;
+  opacity: 1 !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.site-header .dropdown-menu *,
+.site-header .mega-menu * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+@media (max-width: 800px) {
+  .site-header #mainNav {
+    background: #ffffff !important;
+  }
+
+  .site-header #mainNav > a,
+  .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+  }
+}
