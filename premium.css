@@ -506,3 +506,28 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
     font-size: 12px;
   }
 }
+/* Product Details Image - Smaller Size */
+.rb-detail-photo {
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.rb-detail-photo img {
+  width: 100%;
+  max-width: 320px;
+  height: 260px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .rb-detail-photo {
+    max-width: 260px;
+  }
+
+  .rb-detail-photo img {
+    max-width: 260px;
+    height: 220px;
+  }
+}
