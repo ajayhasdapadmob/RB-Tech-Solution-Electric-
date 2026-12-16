@@ -14,6 +14,7 @@
   right: 3% !important;
   top: 5% !important;
   object-fit: contain !important;
+  object-position: center center !important;
   opacity: 1 !important;
   filter: none !important;
   visibility: visible !important;
