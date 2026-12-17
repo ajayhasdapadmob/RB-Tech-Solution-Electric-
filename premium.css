@@ -3,25 +3,7 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:105px}body{font-family:Inter,Arial,sans-serif!important;color:var(--p-ink)!important;background:#fff!important}
 .top-strip{height:36px;display:flex;align-items:center;justify-content:flex-end;padding:0 clamp(20px,6vw,90px)!important;background:#061323!important;color:#d9e9f8!important;font-size:12px;letter-spacing:.06em}.top-strip:before{content:'ROSHANI POWER SERVICES';margin-right:auto;color:#8fb7d5;font-weight:800;letter-spacing:.16em;font-size:10px}.top-strip a{color:#fff!important;text-decoration:none;font-weight:700}
 .site-header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e7edf3!important;box-shadow:0 8px 30px rgba(7,24,43,.06)!important;backdrop-filter:blur(16px)}.header-inner{max-width:1440px;margin:auto;min-height:88px;padding:10px clamp(18px,5vw,72px)!important;display:flex;align-items:center;gap:28px}.brand{display:flex;align-items:center;min-width:190px}.brand-info{display:flex;align-items:center}.brand img{width:auto!important;height:62px!important;max-width:220px;object-fit:contain;filter:none!important}.site-header .header-inner{transform:none!important}#menuToggle{display:none;border:0;background:var(--p-navy)!important;color:white;border-radius:10px;padding:10px 13px;font-size:20px}#mainNav{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-left:auto}#mainNav>a,#mainNav>.nav-dropdown>.dropdown-toggle{display:inline-flex;align-items:center;padding:12px 11px!important;border-radius:9px;color:#26394e!important;-webkit-text-fill-color:#26394e!important;text-shadow:none!important;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap;transition:.2s}#mainNav>a:hover,#mainNav>.nav-dropdown>.dropdown-toggle:hover{background:#edf7fd;color:var(--p-blue)!important;-webkit-text-fill-color:var(--p-blue)!important}.dropdown-menu,.mega-menu{background:#fff!important;border:1px solid var(--p-line)!important;border-top:3px solid var(--p-blue)!important;border-radius:0 0 16px 16px!important;box-shadow:var(--p-shadow)!important}.site-header #mainNav .mega-menu,.site-header #mainNav .mega-menu *,.site-header #mainNav .dropdown-menu,.site-header #mainNav .dropdown-menu *{color:#26394e!important;-webkit-text-fill-color:#26394e!important;text-shadow:none!important}.site-header #mainNav .mega-menu a:hover,.site-header #mainNav .dropdown-menu a:hover{color:var(--p-blue)!important;-webkit-text-fill-color:var(--p-blue)!important}
-/* New homepage hero */
-
-
-/* HERO SLIDER - FULL WIDTH IMAGE */
-.hero-marketing-slider > .hero-static-image,
-.hero-marketing-slide img,
-.hero-marketing-slide video {
-  width: 100% !important;
-  height: 100% !important;
-  left: 0 !important;
-  right: 0 !important;
-  top: 0 !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  opacity: 1 !important;
-  filter: none !important;
-  visibility: visible !important;
-  background: transparent !important;
-}
+/* Hero slider styles are consolidated at the end of this file. */
 /* Section rhythm and heading */
 section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:nth-of-type(even):not(.hero-section){background:#f4f7fa!important}.section-heading{max-width:820px;margin:0 auto 42px!important;text-align:center}.section-heading h2{font-size:clamp(29px,3.2vw,43px)!important;line-height:1.12!important;letter-spacing:-.045em;color:var(--p-navy)!important;font-weight:850!important;margin-bottom:13px}.section-heading p{font-size:15px;color:var(--p-muted)!important;line-height:1.75}.section-heading:after{content:'';display:block;width:48px;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--p-blue),var(--p-cyan));margin:20px auto 0}
 /* Product/category/solution cards: actual selectors from this site */
@@ -901,321 +883,87 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
     max-width: 100% !important;
   }
 }
-/* HERO SLIDER - TOP ALIGNMENT ONLY */
-.hero-section {
-  margin-top: calc(-1 * var(--site-header-height, 0px)) !important;
-  padding-top: 0 !important;
-  height: 65vh !important;
-  height: 65svh !important;
-  min-height: 300px !important;
-  overflow: hidden !important;
+
+/* =========================================
+   ROSHANI POWER SERVICES - FINAL HERO SLIDER
+   Full-width responsive image/video slider
+========================================= */
+.hero-section#home {
   position: relative !important;
-}
-
-#heroMarketingSlider {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.hero-section .premium-hero-content,
-.hero-section .premium-hero-bottom {
-  display: none !important;
-}
-
-/* ROSHANI POWER SERVICES - HERO SLIDER FULL WIDTH FIX */
-
-.hero-section {
-  position: relative !important;
-  width: 100% !important;
-  height: 65vh !important;
-  height: 65svh !important;
-  min-height: 420px !important;
-  margin-top: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
-#heroMarketingSlider {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
-#heroMarketingSlider .hero-marketing-slide {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
-#heroMarketingSlider .hero-marketing-slide img,
-#heroMarketingSlider .hero-marketing-slide video {
   display: block !important;
   width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-}
-
-@media (max-width: 800px) {
-  .hero-section {
-    height: 65svh !important;
-    min-height: 380px !important;
-  }
-}
-/* HERO SLIDER BEHIND HEADER */
-.hero-section {
-  margin-top: calc(-1 * var(--site-header-height, 0px)) !important;
-  padding-top: 0 !important;
-  height: 100vh !important;
-  height: 100svh !important;
-  min-height: 500px !important;
-  position: relative !important;
-  overflow: hidden !important;
-}
-
-#heroMarketingSlider {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 0 !important;
-}
-
-#heroMarketingSlider .hero-marketing-slide {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-#heroMarketingSlider img,
-#heroMarketingSlider video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  object-position: center !important;
-}
-
-.site-header,
-.top-strip {
-  position: relative !important;
-  z-index: 1000 !important;
-}
-
-
-/* =========================================================
-   ROSHANI HERO SLIDER - DEFINITIVE EDGE-TO-EDGE OVERRIDE
-   Must remain at the very end of premium.css
-========================================================= */
-html, body {
-  overflow-x: hidden !important;
-}
-body {
-  margin: 0 !important;
-}
-#home.hero-section,
-section#home.hero-section {
-  display: block !important;
-  position: relative !important;
-  width: 100% !important;
-  max-width: none !important;
   height: clamp(440px, 65vh, 620px) !important;
-  min-height: 440px !important;
+  min-height: 380px !important;
   max-height: 620px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
   background: #071827 !important;
 }
-#home #heroMarketingSlider,
-#home #heroMarketingSlider.hero-marketing-slider {
-  display: block !important;
+
+#heroMarketingSlider.hero-marketing-slider {
   position: absolute !important;
   inset: 0 !important;
+  display: block !important;
   width: 100% !important;
-  max-width: none !important;
   height: 100% !important;
   min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-  background: #071827 !important;
-}
-#home #heroMarketingSlider .hero-marketing-slide {
-  display: none;
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
   max-width: none !important;
-  height: 100% !important;
-  min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
   overflow: hidden !important;
-  box-sizing: border-box !important;
   background: #071827 !important;
 }
-#home #heroMarketingSlider .hero-marketing-slide.active {
-  display: flex !important;
-}
-#home #heroMarketingSlider .hero-marketing-slide img,
-#home #heroMarketingSlider .hero-marketing-slide video,
-#home #heroMarketingSlider > img,
-#home #heroMarketingSlider > video,
-#home #heroMarketingSlider > .hero-static-image {
-  display: block !important;
+
+#heroMarketingSlider .hero-marketing-slide {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #071827 !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video,
+#heroMarketingSlider > .hero-static-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
   min-width: 100% !important;
-  max-width: none !important;
-  height: 100% !important;
   min-height: 100% !important;
+  max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
   object-fit: cover !important;
   object-position: center center !important;
-  box-sizing: border-box !important;
-  background: #071827 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
 }
-#home #heroMarketingSlider .hero-marketing-arrow {
-  position: absolute !important;
-  top: 50% !important;
-  z-index: 30 !important;
-  transform: translateY(-50%) !important;
+
+#heroMarketingSlider .hero-marketing-arrow,
+#heroMarketingSlider .hero-marketing-dots {
+  z-index: 20 !important;
 }
-#home #heroMarketingSlider .hero-marketing-prev { left: 16px !important; }
-#home #heroMarketingSlider .hero-marketing-next { right: 16px !important; }
-#home #heroMarketingSlider .hero-marketing-dots {
-  position: absolute !important;
-  left: 50% !important;
-  bottom: 16px !important;
-  z-index: 31 !important;
-  transform: translateX(-50%) !important;
-}
+
 @media (max-width: 800px) {
-  #home.hero-section, section#home.hero-section {
+  .hero-section#home {
     height: 380px !important;
     min-height: 380px !important;
     max-height: 380px !important;
   }
 }
+
 @media (max-width: 480px) {
-  #home.hero-section, section#home.hero-section {
+  .hero-section#home {
     height: 320px !important;
     min-height: 320px !important;
     max-height: 320px !important;
   }
-}
-/* HEADER TRANSPARENT OVER HERO SLIDER */
-header,
-.site-header,
-.main-header,
-.navbar {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* HEADER ABOVE SLIDER */
-header,
-.site-header,
-.main-header,
-.navbar {
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 9999 !important;
-}
-
-/* HERO SLIDER FULL BACKGROUND */
-.hero-section {
-  position: relative !important;
-  margin-top: 0 !important;
-}
-
-.hero-marketing-slider {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 0 !important;
-}
-
-/* ROSHANI - TRANSPARENT HEADER OVER HERO SLIDER */
-
-/* Hide the empty top strip */
-.top-strip {
-  display: none !important;
-}
-
-/* Place navigation over the hero slider */
-.site-header {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  z-index: 9999 !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
-
-/* Remove any white background from header inner area */
-.site-header .header-inner {
-  background: transparent !important;
-  background-color: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-/* Start hero slider from the top of the page */
-.hero-section {
-  margin-top: 0 !important;
-  position: relative !important;
-  z-index: 0 !important;
-}
-
-/* Keep slider behind navigation */
-#heroMarketingSlider {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-}
-
-/* Keep navigation text visible */
-.site-header #mainNav > a,
-.site-header #mainNav > .nav-dropdown > .dropdown-toggle {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-  text-shadow: 1px 2px 5px #000 !important;
 }
