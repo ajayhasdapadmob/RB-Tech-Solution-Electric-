@@ -1,2 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /customer-admin.html
+Disallow: /customer-dashboard.html
+Disallow: /master-admin.html
+Disallow: /login.html
+
+Sitemap: https://roshanipowerservices.com/sitemap.xml
