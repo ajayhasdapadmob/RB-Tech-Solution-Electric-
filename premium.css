@@ -1516,3 +1516,123 @@ section#home.hero-section {
         background: #ffffff !important;
     }
 }
+
+/* =========================================
+   ROSHANI HEADER FINAL RESTORE
+   ========================================= */
+
+/* TOP STRIP */
+.top-strip {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    width: 100% !important;
+    min-height: 32px !important;
+    height: auto !important;
+    background: #075b30 !important;
+    color: #ffffff !important;
+    z-index: 10001 !important;
+    padding: 7px 20px !important;
+    box-sizing: border-box !important;
+}
+
+.top-strip-left {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+.top-strip-company-name {
+    display: block !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.5px !important;
+}
+
+/* STICKY NAVIGATION */
+.site-header {
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    z-index: 10000 !important;
+    background: #ffffff !important;
+    box-shadow: 0 3px 15px rgba(0,0,0,.10) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.site-header .header-inner {
+    background: #ffffff !important;
+    transform: none !important;
+}
+
+/* BRAND NAME */
+.site-header .brand-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+.site-header #siteBrandName {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #075b30 !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+}
+
+/* DESKTOP NAVIGATION */
+@media (min-width: 801px) {
+    .site-header #mainNav {
+        background: transparent !important;
+    }
+
+    .site-header #mainNav > a,
+    .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+        color: #075b30 !important;
+        -webkit-text-fill-color: #075b30 !important;
+        text-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .site-header #mainNav .mega-menu,
+    .site-header #mainNav .dropdown-menu {
+        background: #ffffff !important;
+    }
+}
+
+/* MOBILE NAVIGATION */
+@media (max-width: 800px) {
+    .site-header #mainNav {
+        background: #ffffff !important;
+    }
+
+    .site-header #mainNav > a,
+    .site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+        color: #075b30 !important;
+        -webkit-text-fill-color: #075b30 !important;
+        text-shadow: none !important;
+    }
+
+    .site-header #menuToggle {
+        display: block !important;
+        background: #ffffff !important;
+        color: #075b30 !important;
+        border: 1px solid #dddddd !important;
+    }
+
+    .top-strip-company-name {
+        font-size: 11px !important;
+    }
+
+    .site-header #siteBrandName {
+        font-size: 14px !important;
+    }
+}
