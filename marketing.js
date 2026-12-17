@@ -375,8 +375,8 @@ function showVideo(item) {
 
     <video
       controls
-      autoplay
       playsinline
+      preload="none"
       ${
         poster
           ? `poster="${escapeHTML(poster)}"`
@@ -423,18 +423,16 @@ function createCard(item, type, index) {
     mediaHTML = videoURL
       ? `
         <video
-          src="${escapeHTML(videoURL)}"
+          data-video-src="${escapeHTML(videoURL)}"
           ${
             image
               ? `poster="${escapeHTML(image)}"`
               : ""
           }
-          autoplay
           muted
-          loop
           playsinline
           webkit-playsinline
-          preload="metadata"
+          preload="none"
           disablepictureinpicture
           style="width:100%;height:190px;object-fit:cover;background:#000">
         </video>
@@ -499,23 +497,6 @@ function createCard(item, type, index) {
       ${actionHTML}
     </div>
   `;
-
-  // Video autoplay
-  if (type === "videos") {
-    const video = card.querySelector("video");
-
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    }
-  }
 
   // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
@@ -818,17 +799,8 @@ function renderNormalSlider(grid, type, items) {
   track.appendChild(group2);
 
   function playAllVideos() {
-    track.querySelectorAll("video").forEach(video => {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    });
+    // Intentionally do not autoplay carousel videos. Their poster images remain visible;
+    // the full video is loaded only in the video viewer when the visitor chooses it.
   }
 
   const left = document.createElement("button");
@@ -934,8 +906,9 @@ function renderNormalSlider(grid, type, items) {
     if (!card) return;
 
     const clickedImage = event.target.closest("img");
+    const clickedVideo = event.target.closest("video");
 
-    if (!clickedImage) return;
+    if (!clickedImage && !(type === "videos" && clickedVideo)) return;
 
     const index = Number(card.dataset.marketingIndex);
     const item = items[index];
@@ -1081,14 +1054,14 @@ function renderHeroSlider(items = []) {
     if (type === "videos") {
       const video = document.createElement("video");
 
-      video.src = getVideo(item);
+      video.dataset.videoSrc = getVideo(item) || "";
       video.muted = true;
       video.defaultMuted = true;
-      video.autoplay = true;
+      video.autoplay = false;
       video.loop = false;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";
 
       video.style.width = "100%";
       video.style.height = "100%";
@@ -1205,11 +1178,10 @@ function renderHeroSlider(items = []) {
       if (!video) return;
 
       if (isActive) {
-        video.currentTime = 0;
-
-        video.play().catch(error => {
-          console.warn("Hero video play issue:", error);
-        });
+        if (!video.src && video.dataset.videoSrc) {
+          video.src = video.dataset.videoSrc;
+        }
+        // Keep hero video paused; controls let visitors play it without blocking page load.
 
       } else {
         video.pause();
