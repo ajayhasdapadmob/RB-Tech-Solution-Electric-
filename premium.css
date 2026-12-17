@@ -1026,3 +1026,117 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
   position: relative !important;
   z-index: 1000 !important;
 }
+
+
+/* =========================================================
+   ROSHANI HERO SLIDER - DEFINITIVE EDGE-TO-EDGE OVERRIDE
+   Must remain at the very end of premium.css
+========================================================= */
+html, body {
+  overflow-x: hidden !important;
+}
+body {
+  margin: 0 !important;
+}
+#home.hero-section,
+section#home.hero-section {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: clamp(440px, 65vh, 620px) !important;
+  min-height: 440px !important;
+  max-height: 620px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background: #071827 !important;
+}
+#home #heroMarketingSlider,
+#home #heroMarketingSlider.hero-marketing-slider {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background: #071827 !important;
+}
+#home #heroMarketingSlider .hero-marketing-slide {
+  display: none;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background: #071827 !important;
+}
+#home #heroMarketingSlider .hero-marketing-slide.active {
+  display: flex !important;
+}
+#home #heroMarketingSlider .hero-marketing-slide img,
+#home #heroMarketingSlider .hero-marketing-slide video,
+#home #heroMarketingSlider > img,
+#home #heroMarketingSlider > video,
+#home #heroMarketingSlider > .hero-static-image {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  box-sizing: border-box !important;
+  background: #071827 !important;
+}
+#home #heroMarketingSlider .hero-marketing-arrow {
+  position: absolute !important;
+  top: 50% !important;
+  z-index: 30 !important;
+  transform: translateY(-50%) !important;
+}
+#home #heroMarketingSlider .hero-marketing-prev { left: 16px !important; }
+#home #heroMarketingSlider .hero-marketing-next { right: 16px !important; }
+#home #heroMarketingSlider .hero-marketing-dots {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 16px !important;
+  z-index: 31 !important;
+  transform: translateX(-50%) !important;
+}
+@media (max-width: 800px) {
+  #home.hero-section, section#home.hero-section {
+    height: 380px !important;
+    min-height: 380px !important;
+    max-height: 380px !important;
+  }
+}
+@media (max-width: 480px) {
+  #home.hero-section, section#home.hero-section {
+    height: 320px !important;
+    min-height: 320px !important;
+    max-height: 320px !important;
+  }
+}
