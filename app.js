@@ -21,8 +21,8 @@ const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
 
 const PUBLIC_BRAND_NAME = "ROSHANI POWER SERVICES";
-const ROSHANI_LOGO = "images/roshani-power-services-logo.png";
-const DEFAULT_IMAGE = "images/roshani-power-services-logo.png";
+const ROSHANI_LOGO = "images/roshani-power-services-logo.webp";
+const DEFAULT_IMAGE = "images/roshani-power-services-logo.webp";
 const LEGACY_WHATSAPP_NUMBER = "919606140897";
 
 let currentTenantId = null;
