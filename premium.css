@@ -20,13 +20,6 @@
   opacity: 1 !important;
   filter: none !important;
   visibility: visible !important;
-}
-
-  object-fit: contain !important;
-  object-position: center center !important;
-  opacity: 1 !important;
-  filter: none !important;
-  visibility: visible !important;
   background: transparent !important;
 }
 /* Section rhythm and heading */
@@ -1021,6 +1014,12 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
   object-position: center !important;
 }
 
+.site-header,
+.top-strip {
+  position: relative !important;
+  z-index: 1000 !important;
+}
+
 
 /* =========================================================
    ROSHANI HERO SLIDER - DEFINITIVE EDGE-TO-EDGE OVERRIDE
@@ -1134,49 +1133,89 @@ section#home.hero-section {
     max-height: 320px !important;
   }
 }
-
-/* ROSHANI - NAVIGATION STAYS AT TOP WHILE SCROLLING */
-
-/* Top strip scrolls normally */
-.top-strip {
-  position: relative !important;
-  z-index: 1001 !important;
+/* HEADER TRANSPARENT OVER HERO SLIDER */
+header,
+.site-header,
+.main-header,
+.navbar {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-/* Main logo + navigation stays at top */
+/* HEADER ABOVE SLIDER */
+header,
+.site-header,
+.main-header,
+.navbar {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 9999 !important;
+}
+
+/* HERO SLIDER FULL BACKGROUND */
+.hero-section {
+  position: relative !important;
+  margin-top: 0 !important;
+}
+
+.hero-marketing-slider {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+}
+
+/* ROSHANI - TRANSPARENT HEADER OVER HERO SLIDER */
+
+/* Hide the empty top strip */
+.top-strip {
+  display: none !important;
+}
+
+/* Place navigation over the hero slider */
 .site-header {
-  position: -webkit-sticky !important;
-  position: sticky !important;
+  position: absolute !important;
   top: 0 !important;
   left: 0 !important;
+  right: 0 !important;
   width: 100% !important;
-  z-index: 99999 !important;
-  background: #ffffff !important;
-  margin: 0 !important;
-  transform: none !important;
+  z-index: 9999 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
 }
 
-/* Keep logo and menu visible */
+/* Remove any white background from header inner area */
 .site-header .header-inner {
-  position: relative !important;
-  z-index: 99999 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
   transform: none !important;
 }
 
-.site-header #mainNav {
-  z-index: 100000 !important;
+/* Start hero slider from the top of the page */
+.hero-section {
+  margin-top: 0 !important;
+  position: relative !important;
+  z-index: 0 !important;
 }
 
-/* Mobile navigation */
-@media (max-width: 800px) {
-  .site-header {
-    position: -webkit-sticky !important;
-    position: sticky !important;
-    top: 0 !important;
-  }
+/* Keep slider behind navigation */
+#heroMarketingSlider {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+}
 
-  .site-header #mainNav.active {
-    display: flex !important;
-    z-index: 100001 !important;
-  }
+/* Keep navigation text visible */
+.site-header #mainNav > a,
+.site-header #mainNav > .nav-dropdown > .dropdown-toggle {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  text-shadow: 1px 2px 5px #000 !important;
 }
