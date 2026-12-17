@@ -1439,6 +1439,7 @@ async function resolveMarketingTenant() {
    LOAD TENANT-SPECIFIC DATA
 ===================================== */
 
+
 async function loadMarketingContent() {
   const allGrids = Object.values(SECTION_CONFIG)
     .map(config => $(config.grid))
@@ -1452,21 +1453,15 @@ async function loadMarketingContent() {
   }
 
   try {
+    // Step 1: Resolve tenant first. Do not change tenant/security logic.
     const tenantResolved = await resolveMarketingTenant();
 
     if (!tenantResolved) {
-      allGrids.forEach(grid => {
-        grid.innerHTML = "";
-      });
+      allGrids.forEach(grid => grid.innerHTML = "");
 
-      if (heroSlider) {
-        heroSlider.innerHTML = "";
-      }
+      if (heroSlider) heroSlider.innerHTML = "";
 
-      console.error(
-        "Website blocked: tenant could not be verified."
-      );
-
+      console.error("Website blocked: tenant could not be verified.");
       return;
     }
 
@@ -1474,137 +1469,123 @@ async function loadMarketingContent() {
     let oldProducts = [];
     let customerProducts = [];
 
-    /* =====================================
-       ROSHANI POWER SERVICES - WEBSITE
-       customerId = customer1
-    ===================================== */
+    // Step 2: Start the Marketing query separately.
+    const marketingPromise = getDocs(
+      query(
+        collection(db, MARKETING_COLLECTION),
+        where("customerId", "==", marketingTenantId),
+        where("active", "==", true)
+      )
+    );
+
+    // Step 3: Start product queries independently.
+    // They run in the background and do not block Marketing rendering.
+    let oldProductsPromise = Promise.resolve(null);
+    let customerProductsPromise;
 
     if (marketingWebsiteMode === "legacy") {
-      const results = await Promise.allSettled([
-        getDocs(
-          query(
-            collection(db, MARKETING_COLLECTION),
-            where("customerId", "==", "customer1"),
-            where("active", "==", true)
-          )
-        ),
-
-        // Old RB Tech products
-        getDocs(
-          query(
-            collection(db, "products"),
-            where("active", "==", true)
-          )
-        ),
-
-        // RB customer products
-        getDocs(
-          query(
-            collection(db, "customerProducts"),
-            where("customerId", "==", "customer1"),
-            where("active", "==", true)
-          )
+      oldProductsPromise = getDocs(
+        query(
+          collection(db, "products"),
+          where("active", "==", true)
         )
-      ]);
+      );
 
-      if (results[0].status === "fulfilled") {
-        marketingItems = results[0].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
+      customerProductsPromise = getDocs(
+        query(
+          collection(db, "customerProducts"),
+          where("customerId", "==", "customer1"),
+          where("active", "==", true)
+        )
+      );
 
-      } else {
-        console.error(
-          "RB marketing error:",
-          results[0].reason
-        );
-      }
+    } else if (marketingWebsiteMode === "customer") {
+      customerProductsPromise = getDocs(
+        query(
+          collection(db, "customerProducts"),
+          where("customerId", "==", marketingTenantId),
+          where("active", "==", true)
+        )
+      );
 
-      if (results[1].status === "fulfilled") {
-        oldProducts = results[1].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
-
-      } else {
-        console.error(
-          "RB old products error:",
-          results[1].reason
-        );
-      }
-
-      if (results[2].status === "fulfilled") {
-        customerProducts = results[2].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
-
-      } else {
-        console.error(
-          "RB customer products error:",
-          results[2].reason
-        );
-      }
+    } else {
+      console.error("Unknown website mode:", marketingWebsiteMode);
+      return;
     }
 
-    /* =====================================
-       INTELLO / OTHER CUSTOMER WEBSITE
-       Only current customer ID
-    ===================================== */
+    // Step 4: Wait ONLY for Marketing data.
+    const marketingResult = await Promise.allSettled([
+      marketingPromise
+    ]);
 
-    else if (marketingWebsiteMode === "customer") {
-      const results = await Promise.allSettled([
-        getDocs(
-          query(
-            collection(db, MARKETING_COLLECTION),
-            where("customerId", "==", marketingTenantId),
-            where("active", "==", true)
-          )
-        ),
+    if (marketingResult[0].status === "fulfilled") {
+      marketingItems = marketingResult[0].value.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
 
-        getDocs(
-          query(
-            collection(db, "customerProducts"),
-            where("customerId", "==", marketingTenantId),
-            where("active", "==", true)
-          )
-        )
-      ]);
-
-      if (results[0].status === "fulfilled") {
-        marketingItems = results[0].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
-
-      } else {
-        console.error(
-          "Customer marketing error:",
-          results[0].reason
-        );
-      }
-
-      if (results[1].status === "fulfilled") {
-        customerProducts = results[1].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
-
-      } else {
-        console.error(
-          "Customer products error:",
-          results[1].reason
-        );
-      }
-
-      // Never load RB old products on a customer website
-      oldProducts = [];
+    } else {
+      console.error(
+        "Marketing query error:",
+        marketingResult[0].reason
+      );
     }
 
-    /* =====================================
-       CONVERT PRODUCTS TO GALLERY
-    ===================================== */
+    // Step 5: Show Hero, News, Brochures and other sections immediately
+    // after Marketing data arrives. Products are NOT awaited here.
+    renderHeroSlider(marketingItems);
 
+    Object.keys(SECTION_CONFIG).forEach(type => {
+      renderSection(type, marketingItems);
+    });
+
+    console.log("Marketing rendered without waiting for products.");
+    console.log("Website mode:", marketingWebsiteMode);
+    console.log("Tenant ID:", marketingTenantId);
+    console.log("Marketing items:", marketingItems.length);
+
+    // Step 6: Now wait for the independent product queries.
+    const productResults = await Promise.allSettled([
+      oldProductsPromise,
+      customerProductsPromise
+    ]);
+
+    if (
+      marketingWebsiteMode === "legacy" &&
+      productResults[0].status === "fulfilled" &&
+      productResults[0].value
+    ) {
+      oldProducts = productResults[0].value.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
+
+    } else if (
+      marketingWebsiteMode === "legacy" &&
+      productResults[0].status === "rejected"
+    ) {
+      console.error(
+        "RB old products error:",
+        productResults[0].reason
+      );
+    }
+
+    const customerResult = productResults[1];
+
+    if (customerResult.status === "fulfilled") {
+      customerProducts = customerResult.value.docs.map(d => ({
+        id: d.id,
+        ...d.data()
+      }));
+
+    } else {
+      console.error(
+        "Customer products error:",
+        customerResult.reason
+      );
+    }
+
+    // Step 7: Add products to Gallery only after products arrive.
     const oldProductGallery = oldProducts
       .map(convertOldProductToGallery)
       .filter(Boolean);
@@ -1619,40 +1600,16 @@ async function loadMarketingContent() {
       ...customerProductGallery
     ];
 
-    /* =====================================
-       HOMEPAGE TOP SLIDER
-    ===================================== */
-
+    // Refresh Hero and Gallery with product images.
+    // News and Brochures are not unnecessarily rendered again.
     renderHeroSlider(allMarketingItems);
+    renderSection("gallery", allMarketingItems);
 
-    /* =====================================
-       RENDER ALL SECTIONS
-    ===================================== */
-
-    Object.keys(SECTION_CONFIG).forEach(type => {
-      renderSection(type, allMarketingItems);
-    });
-
-    /* =====================================
-       DEBUG INFORMATION
-    ===================================== */
-
-    console.log("Website mode:", marketingWebsiteMode);
-    console.log("Tenant ID:", marketingTenantId);
-
-    console.log("Marketing items:", marketingItems.length);
+    // Step 8: Debug information.
     console.log("Old products:", oldProducts.length);
     console.log("Customer products:", customerProducts.length);
-
-    console.log(
-      "Old product gallery:",
-      oldProductGallery.length
-    );
-
-    console.log(
-      "Customer product gallery:",
-      customerProductGallery.length
-    );
+    console.log("Old product gallery:", oldProductGallery.length);
+    console.log("Customer product gallery:", customerProductGallery.length);
 
     const finalGallery = getUniqueGalleryItems(
       allMarketingItems.filter(item =>
@@ -1661,10 +1618,7 @@ async function loadMarketingContent() {
       )
     );
 
-    console.log(
-      "Final unique Gallery photos:",
-      finalGallery.length
-    );
+    console.log("Final unique Gallery photos:", finalGallery.length);
 
     console.log(
       "Hero media items:",
