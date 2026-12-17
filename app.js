@@ -1046,12 +1046,12 @@ window.closeProductModal = closeProductModal;
 
 /* ================= INITIALIZE WEBSITE ================= */
 
-async function initializeWebsite() {
 
-  // Show static branding immediately
+async function initializeWebsite() {
+  // Show branding immediately from local HTML/assets.
   showInstantWebsiteBranding();
 
-  // Setup interactions immediately
+  // Set up interactions without waiting for Firebase.
   document.getElementById("searchInput")
     ?.addEventListener("input", filterProducts);
 
@@ -1062,47 +1062,27 @@ async function initializeWebsite() {
   setupModalEvents();
   setupWebsiteInquiryForm();
 
+  const grid = document.getElementById("productGrid");
+  const trendingGrid = document.getElementById("trendingGrid");
+
   try {
-    // Start tenant verification and product request together.
-    // currentTenantId is assigned synchronously inside
-    // resolveWebsiteTenant() before its first await.
-    const tenantPromise = resolveWebsiteTenant();
+    // Verify tenant before requesting customer products.
+    const tenantResolved = await resolveWebsiteTenant();
 
-    const productsPromise = loadProducts({
-      render: false
-    });
-
-    const [tenantResult, productsResult] =
-      await Promise.allSettled([
-        tenantPromise,
-        productsPromise
-      ]);
-
-    // Never display products if tenant verification fails.
-    if (tenantResult.status === "rejected") {
-      throw tenantResult.reason;
-    }
-
-    if (!tenantResult.value) {
+    if (!tenantResolved) {
       showExpiredWebsite();
       return;
     }
 
-    // Apply branding only after successful verification.
+    // Apply verified customer branding immediately.
     applyTenantBranding();
 
-    // Render products only after verification succeeds.
-    if (productsResult.status === "fulfilled") {
-      renderProducts();
-      renderTrendingProducts();
-    } else {
-      console.error(
-        "Product loading error:",
-        productsResult.reason
-      );
+    console.log("Tenant verified:", currentTenantId);
 
-      const grid = document.getElementById("productGrid");
-      const trendingGrid = document.getElementById("trendingGrid");
+    // Start products only after verification.
+    // Other page sections do not need to wait for this function.
+    loadProducts({ render: true }).catch(error => {
+      console.error("Product loading error:", error);
 
       if (grid) {
         grid.innerHTML =
@@ -1113,21 +1093,18 @@ async function initializeWebsite() {
         trendingGrid.innerHTML =
           "<p>Trending products are currently unavailable.</p>";
       }
-    }
-
-    console.log(
-      "Customer website initialized:",
-      currentTenantId
-    );
+    });
 
   } catch (error) {
     console.error("Website initialization error:", error);
 
-    const grid = document.getElementById("productGrid");
-
     if (grid) {
       grid.innerHTML =
         "<p>Website configuration could not be verified.</p>";
+    }
+
+    if (trendingGrid) {
+      trendingGrid.innerHTML = "";
     }
 
     showMessage(
