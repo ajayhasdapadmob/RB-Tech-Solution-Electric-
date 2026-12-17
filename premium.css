@@ -934,3 +934,56 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
 .hero-section .premium-hero-bottom {
   display: none !important;
 }
+
+/* INTELLO ELECTRIC - HERO SLIDER FULL WIDTH FIX */
+
+.hero-section {
+  position: relative !important;
+  width: 100% !important;
+  height: 65vh !important;
+  height: 65svh !important;
+  min-height: 420px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+@media (max-width: 800px) {
+  .hero-section {
+    height: 65svh !important;
+    min-height: 380px !important;
+  }
+}
