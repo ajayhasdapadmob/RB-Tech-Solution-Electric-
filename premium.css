@@ -1636,33 +1636,29 @@ section#home.hero-section {
         font-size: 14px !important;
     }
 }
-/* FIXED HEADER + NAVIGATION ON SCROLL */
+/* ROSHANI POWER SERVICES - FIXED HEADER */
 .site-header {
-  position: sticky !important;
+  position: fixed !important;
   top: 0 !important;
-  z-index: 99999 !important;
+  left: 0 !important;
+  right: 0 !important;
   width: 100% !important;
+  z-index: 999999 !important;
+  margin: 0 !important;
+  transform: none !important;
 }
 
-/* Header ke andar logo aur navigation */
+/* Keep logo and navigation above page content */
 .site-header .header-inner {
   position: relative !important;
-  z-index: 99999 !important;
+  z-index: 999999 !important;
 }
 
-/* Navigation visible rahe */
-#mainNav {
-  z-index: 100000 !important;
+.site-header #mainNav {
+  z-index: 1000000 !important;
 }
 
-/* Mobile menu */
-@media (max-width: 768px) {
-  .site-header {
-    position: sticky !important;
-    top: 0 !important;
-  }
-
-  #mainNav.active {
-    z-index: 100001 !important;
-  }
+/* Anchor links should not hide under fixed header */
+html {
+  scroll-padding-top: 100px;
 }
