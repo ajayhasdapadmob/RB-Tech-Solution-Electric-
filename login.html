@@ -1,96 +1,1238 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Customer Login | ROSHANI POWER SERVICES</title>
+
+  <title>Product Inquiry | ROSHANI POWER SERVICES</title>
+
+  <meta name="description" content="Contact ROSHANI POWER SERVICES for electrical products, supplies and services.">
+  <meta name="theme-color" content="#071b2b">
+
+  <link rel="stylesheet" href="style.css">
+
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --navy: #071b2b;
+      --cyan: #22c6c8;
+      --light: #f3f8fa;
+      --text: #243746;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      background: var(--light);
+      color: var(--text);
       font-family: Arial, sans-serif;
-      background: #071b2b;
-      color: #172033;
     }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 15px 45px #0004;
+
+    .inquiry-header {
+      background: var(--navy);
+      padding: 14px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
     }
-    h1 { color: #075985; margin-top: 0; }
-    p { color: #64748b; }
-    label {
+
+    .brand {
+      display: flex;
+      align-items: center;
+      color: white;
+      text-decoration: none;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: max-content;
+      gap: 0;
+    }
+
+    .brand-logo {
+      width: 320px;
+      height: 140px;
+      max-width: 100%;
+      object-fit: contain;
       display: block;
-      margin: 18px 0 7px;
+      flex-shrink: 0;
+    }
+
+    .brand-phone {
+      margin-top: -3px;
+      display: block;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .back-home {
+      color: white;
+      text-decoration: none;
+      border: 1px solid var(--cyan);
+      padding: 10px 17px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .back-home:hover {
+      background: var(--cyan);
+      color: var(--navy);
+    }
+
+    .inquiry-hero {
+      background: linear-gradient(120deg, #071b2b, #10465a);
+      color: white;
+      text-align: center;
+      padding: 55px 20px 75px;
+    }
+
+    .inquiry-hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      margin: 0 0 13px;
+    }
+
+    .inquiry-hero p {
+      max-width: 650px;
+      margin: auto;
+      line-height: 1.7;
+      color: #d8edf0;
+    }
+
+    .inquiry-wrapper {
+      width: min(1000px, 92%);
+      margin: -35px auto 55px;
+      position: relative;
+    }
+
+    .inquiry-card {
+      background: white;
+      border-radius: 15px;
+      padding: 32px;
+      box-shadow: 0 12px 40px rgba(7, 27, 43, 0.12);
+    }
+
+    .form-heading {
+      margin-bottom: 25px;
+    }
+
+    .form-heading h2 {
+      color: var(--navy);
+      margin: 0 0 8px;
+      font-size: 25px;
+    }
+
+    .form-heading p {
+      color: #687985;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 19px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 14px;
       font-weight: 700;
+      color: var(--navy);
     }
-    input {
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      padding: 13px;
-      border: 1px solid #cbd5e1;
+      padding: 13px 14px;
+      border: 1px solid #d7e1e6;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      background: white;
+      color: #243746;
     }
-    button {
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 198, 200, 0.13);
+    }
+
+    .form-group textarea {
+      min-height: 125px;
+      resize: vertical;
+    }
+
+    .required {
+      color: #e33b3b;
+    }
+
+    .office-hint {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #687985;
+      margin-top: -2px;
+    }
+
+    .privacy-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 23px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #596c78;
+    }
+
+    .privacy-row input {
+      margin-top: 3px;
+    }
+
+    .submit-btn {
       width: 100%;
-      padding: 13px;
-      margin-top: 20px;
       border: 0;
       border-radius: 8px;
-      background: #087f3c;
-      color: white;
+      background: var(--cyan);
+      color: var(--navy);
+      padding: 15px 20px;
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 800;
       cursor: pointer;
+      transition: 0.2s;
     }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .link-btn {
-      background: transparent;
-      color: #075985;
-      margin-top: 8px;
+
+    .submit-btn:hover {
+      background: #12aeb1;
+      transform: translateY(-1px);
     }
-    .message {
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-status {
       margin-top: 15px;
-      font-weight: 600;
+      padding: 12px;
+      border-radius: 7px;
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .form-status.success {
+      display: block;
+      color: #176b35;
+      background: #e8f7ed;
+    }
+
+    .form-status.error {
+      display: block;
+      color: #a52222;
+      background: #fdecec;
+    }
+
+    /* OFFICE CONTACT CARDS */
+
+    .office-section {
+      margin-top: 35px;
+    }
+
+    .office-section h2 {
+      color: var(--navy);
+      text-align: center;
+      font-size: 23px;
+      margin: 0 0 8px;
+    }
+
+    .office-intro {
+      text-align: center;
+      color: #687985;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    .office-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .office-card {
+      background: #f1f8fa;
+      border: 1px solid #dcebed;
+      border-radius: 12px;
+      padding: 21px;
+      min-width: 0;
+    }
+
+    .office-card h3 {
+      color: var(--navy);
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    .office-card p {
+      margin: 9px 0;
+      font-size: 14px;
+      line-height: 1.65;
       overflow-wrap: anywhere;
     }
-    .back { text-align: center; margin-top: 20px; }
-    .back a { color: #075985; }
+
+    .office-card strong {
+      color: var(--navy);
+    }
+
+    .office-card a {
+      color: #087f87;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .office-card a:hover {
+      text-decoration: underline;
+    }
+
+    .office-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 13px;
+      background: var(--navy);
+      color: white !important;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none !important;
+    }
+
+    .office-link:hover {
+      background: #10465a;
+    }
+
+    .inquiry-footer {
+      background: var(--navy);
+      color: #d8e5eb;
+      text-align: center;
+      padding: 22px 15px;
+      font-size: 13px;
+    }
+
+    .privacy-link {
+      color: #087f87;
+      text-decoration: none;
+    }
+
+    @media (max-width: 650px) {
+      .inquiry-header {
+        padding: 13px 4%;
+        gap: 12px;
+      }
+
+      .brand {
+        gap: 10px;
+        flex: 1;
+      }
+
+      .brand-logo {
+        width: 250px;
+        height: 115px;
+      }
+
+      .brand-phone {
+        font-size: 12px;
+      }
+
+      .back-home {
+        font-size: 12px;
+        padding: 9px 11px;
+      }
+
+      .inquiry-card {
+        padding: 22px 17px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-group.full {
+        grid-column: auto;
+      }
+
+      .office-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .inquiry-hero {
+        padding: 42px 18px 65px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand-logo {
+        width: 220px;
+        height: 100px;
+      }
+
+      .brand-phone {
+        font-size: 12px;
+      }
+
+      .back-home {
+        font-size: 11px;
+        padding: 8px;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <main class="login-card">
-    <h1>ROSHANI POWER SERVICES</h1>
-    <p>Customer Account Login</p>
 
-    <form id="customerLoginForm">
-      <label for="email">Email Address</label>
-      <input id="email" type="email" required autocomplete="username">
+<header class="inquiry-header">
 
-      <label for="password">Password</label>
-      <input id="password" type="password" required autocomplete="current-password">
+  <div class="brand">
+    <div class="brand-info">
 
-      <button id="loginBtn" type="submit">Login</button>
-      <button id="resetBtn" class="link-btn" type="button">
-        Forgot Password?
+      <img
+        class="brand-logo"
+        src="images/roshani-power-services-logo.webp.png"
+        alt="ROSHANI POWER SERVICES Logo"
+      >
+
+      <small class="brand-phone">+91 96061 40897</small>
+
+    </div>
+  </div>
+
+  <a class="back-home" href="index.html">← Back to Home</a>
+
+</header>
+
+<section class="inquiry-hero">
+
+  <h1>Product Inquiry</h1>
+
+  <p>
+    Looking for products or services?
+    Share your requirements and our team will get in touch with you.
+  </p>
+
+</section>
+
+<main class="inquiry-wrapper">
+
+  <section class="inquiry-card">
+
+    <div class="form-heading">
+
+      <h2>Send Your Inquiry</h2>
+
+      <p>
+        Fill in the details below.
+        Fields marked with * are required.
+      </p>
+
+    </div>
+
+    <form id="websiteInquiryForm">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="websiteInquiryName">
+            Full Name <span class="required">*</span>
+          </label>
+
+          <input
+            id="websiteInquiryName"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            required
+            maxlength="100"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="websiteInquiryMobile">
+            Mobile Number <span class="required">*</span>
+          </label>
+
+          <input
+            id="websiteInquiryMobile"
+            name="mobile"
+            type="tel"
+            placeholder="Enter mobile number"
+            required
+            maxlength="20"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="websiteInquiryEmail">
+            Email Address <span class="required">*</span>
+          </label>
+
+          <input
+            id="websiteInquiryEmail"
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+            required
+            maxlength="150"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="websiteInquiryCompany">
+            Company / Business Name
+          </label>
+
+          <input
+            id="websiteInquiryCompany"
+            name="company"
+            type="text"
+            placeholder="Enter company name"
+            maxlength="150"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactCountry">Country</label>
+
+          <input
+            id="contactCountry"
+            name="country"
+            type="text"
+            value="India"
+            placeholder="Enter country"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactState">State</label>
+
+          <input
+            id="contactState"
+            name="state"
+            type="text"
+            placeholder="Enter state"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactCity">City</label>
+
+          <input
+            id="contactCity"
+            name="city"
+            type="text"
+            placeholder="Enter city"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="contactPincode">PIN Code</label>
+
+          <input
+            id="contactPincode"
+            name="pincode"
+            type="text"
+            inputmode="numeric"
+            placeholder="Enter PIN code"
+            maxlength="12"
+          >
+        </div>
+
+        <!-- PREFERRED OFFICE -->
+
+        <div class="form-group full">
+
+          <label for="inquiryOffice">
+            Preferred Office <span class="required">*</span>
+          </label>
+
+          <select
+            id="inquiryOffice"
+            name="officeLocation"
+            required
+          >
+            <option value="">Select Head Office or Branch Office</option>
+            <option value="Head Office">Head Office</option>
+            <option value="Branch Office">Branch Office</option>
+          </select>
+
+          <span class="office-hint">
+            Select the office you would like to contact regarding your inquiry.
+          </span>
+
+        </div>
+
+        <div class="form-group full">
+          <label for="websiteInquiryProduct">
+            Product / Service <span class="required">*</span>
+          </label>
+
+          <select
+            id="websiteInquiryProduct"
+            name="product"
+            required
+          >
+            <option value="">Select product or service</option>
+            <option value="Switches & Sockets">Switches & Sockets</option>
+            <option value="LED Lighting">LED Lighting</option>
+            <option value="Wires & Cables">Wires & Cables</option>
+            <option value="MCB, RCCB & DB">MCB, RCCB & DB</option>
+            <option value="Fans & Ventilation">Fans & Ventilation</option>
+            <option value="Motors & Pumps">Motors & Pumps</option>
+            <option value="Inverter & Battery">Inverter & Battery</option>
+            <option value="Electrical Tools">Electrical Tools</option>
+            <option value="Electrical Accessories">Electrical Accessories</option>
+            <option value="Solar Products">Solar Products</option>
+            <option value="Electrical Installation">Electrical Installation</option>
+            <option value="Maintenance / Repair">Maintenance / Repair</option>
+            <option value="Other">Other Inquiry</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label for="websiteInquiryMessage">
+            Your Requirement <span class="required">*</span>
+          </label>
+
+          <textarea
+            id="websiteInquiryMessage"
+            name="message"
+            placeholder="Describe your requirement..."
+            required
+            maxlength="2000"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="privacy-row">
+
+        <input type="checkbox" id="contactPrivacy" required>
+
+        <label for="contactPrivacy">
+          I agree to be contacted by ROSHANI POWER SERVICES regarding my inquiry.
+        </label>
+
+      </div>
+
+      <button
+        type="submit"
+        class="submit-btn"
+        id="websiteInquirySubmit"
+      >
+        Submit Inquiry →
       </button>
+
+      <div
+        id="websiteInquiryStatus"
+        class="form-status"
+        role="status"
+        aria-live="polite"
+      ></div>
+
     </form>
 
-    <p id="loginMessage" class="message" aria-live="polite"></p>
+    <!-- HEAD OFFICE AND BRANCH OFFICE DETAILS -->
 
-    <div class="back">
-      <a href="./index.html">Back to Website</a>
-    </div>
-  </main>
+    <section class="office-section">
 
-  <script type="module" src="./login.js"></script>
+      <h2>Our Office Locations</h2>
+
+      <p class="office-intro">
+        Contact ROSHANI POWER SERVICES at either of our office locations.
+      </p>
+
+      <div class="office-grid">
+
+        <!-- HEAD OFFICE -->
+
+        <div class="office-card">
+
+          <h3>🏢 Head Office</h3>
+
+          <p>
+            <strong>Company:</strong><br>
+            ROSHANI POWER SERVICES
+          </p>
+
+          <p>
+            <strong>Phone / WhatsApp:</strong><br>
+            <a href="tel:+919606140897">+91 96061 40897</a>
+          </p>
+
+          <p>
+            <strong>Email:</strong><br>
+            <a href="mailto:roshanipowerservice@gmail.com">
+              roshanipowerservice@gmail.com
+            </a>
+          </p>
+
+          <a
+            class="office-link"
+            href="https://nearsearch.com/mulki/electrical-installation-service/roshani-power-services?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZnRzaAWPZLBleHRuA2FlbQIxMQBwZG9mAmZkaWQWUUPrnj8HnmFIqxD8yT0tPqQC6edyUXNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8VBuMtr7fx6XLTMxuDQmEAUrI1jJNRI3jhn4rRy554d-d2Uivwnj9KQX7XX_aem_zIfw4-zX705ljftSesaSLg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Head Office Location
+          </a>
+
+        </div>
+
+        <!-- BRANCH OFFICE -->
+
+        <div class="office-card">
+
+          <h3>🏢 Branch Office</h3>
+
+          <p>
+            <strong>Company:</strong><br>
+            ROSHANI POWER SERVICES
+          </p>
+
+          <p>
+            <strong>Address:</strong><br>
+            Plot No. 19, Karnad Industrial Area,<br>
+            KIADB Road, Kolnad, Mulki,<br>
+            Dakshina Kannada District,<br>
+            Karnataka - 574154
+          </p>
+
+          <p>
+            <strong>Phone:</strong><br>
+            <a href="tel:+918971556275">89715 56275</a><br>
+            <a href="tel:+919632570899">96325 70899</a>
+          </p>
+
+          <p>
+            <strong>Email:</strong><br>
+            <a href="mailto:roshanipowerservicesmulki@gmail.com">
+              roshanipowerservicesmulki@gmail.com
+            </a>
+          </p>
+
+          <a
+            class="office-link"
+            href="https://www.google.com/maps/search/?api=1&query=Plot+No.+19%2C+Karnad+Industrial+Area%2C+KIADB+Road%2C+Kolnad%2C+Mulki%2C+Dakshina+Kannada%2C+Karnataka+574154"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View Branch Office Map
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <p style="text-align:center;font-size:12px;color:#687985;margin-top:22px;">
+
+      By submitting this form, you agree to our
+
+      <a class="privacy-link" href="privacy-policy.html">
+        Privacy Policy
+      </a>.
+
+    </p>
+
+  </section>
+
+</main>
+
+<footer class="inquiry-footer">
+  © 2026 ROSHANI POWER SERVICES. All Rights Reserved.
+</footer>
+
+<script type="module">
+
+  import { db } from "./firebase.js";
+
+  import {
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+  import emailjs from "https://cdn.jsdelivr.net/npm/@emailjs/browser@4/+esm";
+
+
+  // =====================================
+  // EMAILJS CONFIGURATION
+  // =====================================
+
+  const EMAILJS_SERVICE_ID = "service_ii8ky5h";
+
+  const ADMIN_TEMPLATE_ID = "template_0kd5sht";
+
+  const CUSTOMER_TEMPLATE_ID = "template_2cu02wh";
+
+  const EMAILJS_PUBLIC_KEY = "DeFcBRpWJkKUpRhjL";
+
+
+  // =====================================
+  // FIREBASE CONFIGURATION
+  // =====================================
+
+  const CUSTOMER_ID = "roshanipowerservices";
+
+
+  // =====================================
+  // OFFICE DETAILS
+  // =====================================
+
+  const OFFICE_DETAILS = {
+
+    "Head Office": {
+      address: "Head Office - ROSHANI POWER SERVICES. See NearSearch listing for location.",
+      phone: "+91 96061 40897",
+      email: "roshanipowerservice@gmail.com",
+      locationLink: "https://nearsearch.com/mulki/electrical-installation-service/roshani-power-services"
+    },
+
+    "Branch Office": {
+      address: "Plot No. 19, Karnad Industrial Area, KIADB Road, Kolnad, Mulki, Dakshina Kannada District, Karnataka - 574154",
+      phone: "89715 56275 / 96325 70899",
+      email: "roshanipowerservicesmulki@gmail.com",
+      locationLink: "https://www.google.com/maps/search/?api=1&query=Plot+No.+19%2C+Karnad+Industrial+Area%2C+KIADB+Road%2C+Kolnad%2C+Mulki%2C+Dakshina+Kannada%2C+Karnataka+574154"
+    }
+
+  };
+
+
+  // =====================================
+  // ELEMENTS
+  // =====================================
+
+  const form = document.getElementById("websiteInquiryForm");
+
+  const submitButton = document.getElementById("websiteInquirySubmit");
+
+  const statusBox = document.getElementById("websiteInquiryStatus");
+
+
+  // =====================================
+  // EMAILJS INITIALIZATION
+  // =====================================
+
+  emailjs.init({
+    publicKey: EMAILJS_PUBLIC_KEY
+  });
+
+
+  // =====================================
+  // STATUS MESSAGE
+  // =====================================
+
+  function showStatus(message, success = false) {
+
+    statusBox.textContent = message;
+
+    statusBox.className =
+      "form-status " + (success ? "success" : "error");
+
+  }
+
+
+  // =====================================
+  // SUBMIT INQUIRY
+  // =====================================
+
+  form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) {
+      return;
+    }
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Submitting...";
+
+    showStatus(
+      "Please wait. Saving your inquiry...",
+      true
+    );
+
+
+    let inquirySaved = false;
+
+
+    try {
+
+      // =====================================
+      // COLLECT FORM DATA
+      // =====================================
+
+      const selectedOffice = document
+        .getElementById("inquiryOffice")
+        .value;
+
+      const officeDetails = OFFICE_DETAILS[selectedOffice];
+
+      if (!officeDetails) {
+        throw new Error("Please select a valid office.");
+      }
+
+
+      const inquiryData = {
+
+        customerId: CUSTOMER_ID,
+
+        name: document
+          .getElementById("websiteInquiryName")
+          .value.trim(),
+
+        mobile: document
+          .getElementById("websiteInquiryMobile")
+          .value.trim(),
+
+        email: document
+          .getElementById("websiteInquiryEmail")
+          .value.trim(),
+
+        company: document
+          .getElementById("websiteInquiryCompany")
+          .value.trim(),
+
+        country: document
+          .getElementById("contactCountry")
+          .value.trim(),
+
+        state: document
+          .getElementById("contactState")
+          .value.trim(),
+
+        city: document
+          .getElementById("contactCity")
+          .value.trim(),
+
+        pincode: document
+          .getElementById("contactPincode")
+          .value.trim(),
+
+        officeLocation: selectedOffice,
+
+        officeAddress: officeDetails.address,
+
+        officePhone: officeDetails.phone,
+
+        officeEmail: officeDetails.email,
+
+        officeLocationLink: officeDetails.locationLink,
+
+        product: document
+          .getElementById("websiteInquiryProduct")
+          .value,
+
+        message: document
+          .getElementById("websiteInquiryMessage")
+          .value.trim(),
+
+        source: "product-inquiry-page",
+
+        status: "new",
+
+        read: false,
+
+        createdAt: serverTimestamp(),
+
+        updatedAt: serverTimestamp()
+
+      };
+
+
+      // =====================================
+      // VALIDATION
+      // =====================================
+
+      if (
+        !inquiryData.name ||
+        !inquiryData.mobile ||
+        !inquiryData.email ||
+        !inquiryData.officeLocation ||
+        !inquiryData.product ||
+        !inquiryData.message
+      ) {
+
+        throw new Error(
+          "Please fill in all required fields."
+        );
+
+      }
+
+
+      if (inquiryData.mobile.length < 10) {
+
+        throw new Error(
+          "Please enter a valid mobile number."
+        );
+
+      }
+
+
+      if (inquiryData.message.length > 2000) {
+
+        throw new Error(
+          "Your message must not exceed 2000 characters."
+        );
+
+      }
+
+
+      // =====================================
+      // STEP 1: SAVE IN FIRESTORE
+      // =====================================
+
+      const docRef = await addDoc(
+        collection(db, "enquiries"),
+        inquiryData
+      );
+
+      inquirySaved = true;
+
+      console.log(
+        "Inquiry saved successfully. Document ID:",
+        docRef.id
+      );
+
+
+      // =====================================
+      // EMAIL TEMPLATE PARAMETERS
+      // =====================================
+
+      const templateParams = {
+
+        name: inquiryData.name,
+
+        mobile: inquiryData.mobile,
+
+        email: inquiryData.email,
+
+        company: inquiryData.company || "Not provided",
+
+        country: inquiryData.country || "Not provided",
+
+        state: inquiryData.state || "Not provided",
+
+        city: inquiryData.city || "Not provided",
+
+        pincode: inquiryData.pincode || "Not provided",
+
+        officeLocation: inquiryData.officeLocation,
+
+        officeAddress: inquiryData.officeAddress,
+
+        officePhone: inquiryData.officePhone,
+
+        officeEmail: inquiryData.officeEmail,
+
+        officeLocationLink: inquiryData.officeLocationLink,
+
+        product: inquiryData.product,
+
+        message: inquiryData.message
+
+      };
+
+
+      // =====================================
+      // STEP 2: SEND BOTH EMAILS
+      // =====================================
+
+      showStatus(
+        "Inquiry saved! Sending confirmation emails...",
+        true
+      );
+
+
+      const emailResults = await Promise.allSettled([
+
+        // ADMIN NOTIFICATION EMAIL
+
+        emailjs.send(
+          EMAILJS_SERVICE_ID,
+          ADMIN_TEMPLATE_ID,
+          templateParams
+        ),
+
+        // CUSTOMER CONFIRMATION EMAIL
+
+        emailjs.send(
+          EMAILJS_SERVICE_ID,
+          CUSTOMER_TEMPLATE_ID,
+          templateParams
+        )
+
+      ]);
+
+
+      const adminEmailSent =
+        emailResults[0].status === "fulfilled";
+
+      const customerEmailSent =
+        emailResults[1].status === "fulfilled";
+
+
+      if (adminEmailSent) {
+
+        console.log(
+          "Admin notification email sent successfully."
+        );
+
+      } else {
+
+        console.error(
+          "Admin email failed:",
+          emailResults[0].reason
+        );
+
+      }
+
+
+      if (customerEmailSent) {
+
+        console.log(
+          "Customer confirmation email sent successfully."
+        );
+
+      } else {
+
+        console.error(
+          "Customer email failed:",
+          emailResults[1].reason
+        );
+
+      }
+
+
+      // =====================================
+      // STEP 3: SHOW FINAL RESULT
+      // =====================================
+
+      if (adminEmailSent && customerEmailSent) {
+
+        showStatus(
+          "Thank you! Your inquiry has been submitted successfully. A confirmation email has been sent to you, and our team has been notified.",
+          true
+        );
+
+      } else if (adminEmailSent && !customerEmailSent) {
+
+        showStatus(
+          "Your inquiry is saved and ROSHANI POWER SERVICES has been notified. However, your confirmation email could not be sent. Please check your email address.",
+          false
+        );
+
+      } else if (!adminEmailSent && customerEmailSent) {
+
+        showStatus(
+          "Your inquiry is saved and your confirmation email has been sent. Our team email notification could not be sent.",
+          false
+        );
+
+      } else {
+
+        showStatus(
+          "Your inquiry is safely saved, but both email notifications failed. Please contact us directly at roshanipowerservice@gmail.com.",
+          false
+        );
+
+      }
+
+
+      // Inquiry is already saved.
+      // Reset form without duplicating the inquiry.
+
+      form.reset();
+
+      document.getElementById("contactCountry").value = "India";
+
+
+    } catch (error) {
+
+      console.error(
+        "ROSHANI POWER SERVICES inquiry error:",
+        error
+      );
+
+
+      // =====================================
+      // FIRESTORE ERROR HANDLING
+      // =====================================
+
+      let errorMessage =
+        "Unable to submit your inquiry. Please try again.";
+
+
+      if (error.code === "permission-denied") {
+
+        errorMessage =
+          "Firestore permission denied. Please check the enquiries security rules.";
+
+      } else if (error.code === "unavailable") {
+
+        errorMessage =
+          "Network unavailable. Please check your internet connection and try again.";
+
+      } else if (error.code === "unauthenticated") {
+
+        errorMessage =
+          "Firebase authentication error. Please check the Firebase configuration.";
+
+      } else if (error.message) {
+
+        errorMessage = error.message;
+
+      }
+
+
+      if (!inquirySaved) {
+
+        showStatus(errorMessage, false);
+
+      }
+
+    } finally {
+
+      submitButton.disabled = false;
+
+      submitButton.textContent = "Submit Inquiry →";
+
+    }
+
+  });
+
+</script>
+
 </body>
 </html>
