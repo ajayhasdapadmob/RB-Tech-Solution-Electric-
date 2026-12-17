@@ -1133,3 +1133,38 @@ section#home.hero-section {
     max-height: 320px !important;
   }
 }
+/* HEADER TRANSPARENT OVER HERO SLIDER */
+header,
+.site-header,
+.main-header,
+.navbar {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* HEADER ABOVE SLIDER */
+header,
+.site-header,
+.main-header,
+.navbar {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 9999 !important;
+}
+
+/* HERO SLIDER FULL BACKGROUND */
+.hero-section {
+  position: relative !important;
+  margin-top: 0 !important;
+}
+
+.hero-marketing-slider {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+}
