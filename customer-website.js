@@ -19,7 +19,7 @@ const CUSTOMER_WEBSITES = {
   rbtechsolution: {
     businessName: "ROSHANI POWER SERVICES",
     tagline: "Electrical | Transformer | Motor Services",
-    logo: "images/roshani-power-services-logo.png",
+    logo: "images/roshani-power-services-logo.webp.png",
     phone: "919606140897",
     email: "roshanipowerservice@gmail.com",
     address: "Mangalore, Karnataka, India",
