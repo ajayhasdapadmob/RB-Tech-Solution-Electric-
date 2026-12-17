@@ -20,13 +20,6 @@
   opacity: 1 !important;
   filter: none !important;
   visibility: visible !important;
-}
-
-  object-fit: contain !important;
-  object-position: center center !important;
-  opacity: 1 !important;
-  filter: none !important;
-  visibility: visible !important;
   background: transparent !important;
 }
 /* Section rhythm and heading */
