@@ -362,15 +362,15 @@ function renderCategoryImages() {
 
 /* ================= PRODUCT LOADING ================= */
 
-async function loadProducts() {
+async function loadProducts({ render = true } = {}) {
   const grid = document.getElementById("productGrid");
   const trendingGrid = document.getElementById("trendingGrid");
 
-  if (grid) grid.innerHTML = "<p>Loading products...</p>";
+  if (render && grid) {
+    grid.innerHTML = "<p>Loading products...</p>";
+  }
 
   try {
-    const productMap = new Map();
-
     const productQuery = query(
       collection(db, "customerProducts"),
       where("customerId", "==", currentTenantId),
@@ -379,31 +379,32 @@ async function loadProducts() {
 
     const productSnap = await getDocs(productQuery);
 
-    productSnap.forEach(item => {
-      productMap.set(item.id, {
-        id: item.id,
-        ...item.data()
-      });
-    });
+    allProducts = productSnap.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-    allProducts = Array.from(productMap.values());
     filteredProducts = [...allProducts];
 
-    renderProducts();
-    renderTrendingProducts();
+    if (render) {
+      renderProducts();
+      renderTrendingProducts();
+    }
 
   } catch (error) {
     console.error("Product loading error:", error);
 
-    if (grid) {
+    if (render && grid) {
       grid.innerHTML =
         "<p>Unable to load products. Please try again later.</p>";
     }
 
-    if (trendingGrid) {
+    if (render && trendingGrid) {
       trendingGrid.innerHTML =
         "<p>Trending products are currently unavailable.</p>";
     }
+
+    throw error;
   }
 }
 
