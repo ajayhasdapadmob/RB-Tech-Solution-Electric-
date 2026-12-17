@@ -1051,7 +1051,7 @@ async function initializeWebsite() {
   // Show static branding immediately
   showInstantWebsiteBranding();
 
-  // Setup website interactions immediately
+  // Setup interactions immediately
   document.getElementById("searchInput")
     ?.addEventListener("input", filterProducts);
 
@@ -1062,22 +1062,58 @@ async function initializeWebsite() {
   setupModalEvents();
   setupWebsiteInquiryForm();
 
-  // Verify tenant in background
   try {
-    const tenantReady = await resolveWebsiteTenant();
+    // Start tenant verification and product request together.
+    // currentTenantId is assigned synchronously inside
+    // resolveWebsiteTenant() before its first await.
+    const tenantPromise = resolveWebsiteTenant();
 
-    if (!tenantReady) {
+    const productsPromise = loadProducts({
+      render: false
+    });
+
+    const [tenantResult, productsResult] =
+      await Promise.allSettled([
+        tenantPromise,
+        productsPromise
+      ]);
+
+    // Never display products if tenant verification fails.
+    if (tenantResult.status === "rejected") {
+      throw tenantResult.reason;
+    }
+
+    if (!tenantResult.value) {
       showExpiredWebsite();
       return;
     }
 
-    // Apply verified customer branding
+    // Apply branding only after successful verification.
     applyTenantBranding();
 
-    // Load products only after verification
-    loadProducts().catch(error => {
-      console.error("Product loading error:", error);
-    });
+    // Render products only after verification succeeds.
+    if (productsResult.status === "fulfilled") {
+      renderProducts();
+      renderTrendingProducts();
+    } else {
+      console.error(
+        "Product loading error:",
+        productsResult.reason
+      );
+
+      const grid = document.getElementById("productGrid");
+      const trendingGrid = document.getElementById("trendingGrid");
+
+      if (grid) {
+        grid.innerHTML =
+          "<p>Unable to load products. Please try again later.</p>";
+      }
+
+      if (trendingGrid) {
+        trendingGrid.innerHTML =
+          "<p>Trending products are currently unavailable.</p>";
+      }
+    }
 
     console.log(
       "Customer website initialized:",
