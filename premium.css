@@ -5,14 +5,23 @@
 .site-header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e7edf3!important;box-shadow:0 8px 30px rgba(7,24,43,.06)!important;backdrop-filter:blur(16px)}.header-inner{max-width:1440px;margin:auto;min-height:88px;padding:10px clamp(18px,5vw,72px)!important;display:flex;align-items:center;gap:28px}.brand{display:flex;align-items:center;min-width:190px}.brand-info{display:flex;align-items:center}.brand img{width:auto!important;height:62px!important;max-width:220px;object-fit:contain;filter:none!important}.site-header .header-inner{transform:none!important}#menuToggle{display:none;border:0;background:var(--p-navy)!important;color:white;border-radius:10px;padding:10px 13px;font-size:20px}#mainNav{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-left:auto}#mainNav>a,#mainNav>.nav-dropdown>.dropdown-toggle{display:inline-flex;align-items:center;padding:12px 11px!important;border-radius:9px;color:#26394e!important;-webkit-text-fill-color:#26394e!important;text-shadow:none!important;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap;transition:.2s}#mainNav>a:hover,#mainNav>.nav-dropdown>.dropdown-toggle:hover{background:#edf7fd;color:var(--p-blue)!important;-webkit-text-fill-color:var(--p-blue)!important}.dropdown-menu,.mega-menu{background:#fff!important;border:1px solid var(--p-line)!important;border-top:3px solid var(--p-blue)!important;border-radius:0 0 16px 16px!important;box-shadow:var(--p-shadow)!important}.site-header #mainNav .mega-menu,.site-header #mainNav .mega-menu *,.site-header #mainNav .dropdown-menu,.site-header #mainNav .dropdown-menu *{color:#26394e!important;-webkit-text-fill-color:#26394e!important;text-shadow:none!important}.site-header #mainNav .mega-menu a:hover,.site-header #mainNav .dropdown-menu a:hover{color:var(--p-blue)!important;-webkit-text-fill-color:var(--p-blue)!important}
 /* New homepage hero */
 
+
+/* HERO SLIDER - FULL WIDTH IMAGE */
 .hero-marketing-slider > .hero-static-image,
 .hero-marketing-slide img,
 .hero-marketing-slide video {
-  width: 50% !important;
-  height: 90% !important;
-  left: auto !important;
-  right: 3% !important;
-  top: 5% !important;
+  width: 100% !important;
+  height: 100% !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  opacity: 1 !important;
+  filter: none !important;
+  visibility: visible !important;
+}
+
   object-fit: contain !important;
   object-position: center center !important;
   opacity: 1 !important;
