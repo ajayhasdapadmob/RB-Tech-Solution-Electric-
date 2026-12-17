@@ -8,16 +8,9 @@ const SCOPE = "https://www.googleapis.com/auth/datastore";
 ========================================= */
 
 const COMPANIES = {
-  intelloelectric: {
-    name: "INTELLO ELECTRIC",
-    logo: "https://intelloelectric.com/images/products/intello-logo.png",
-    email: "ajayhasda623@gmail.com",
-    phones: ["9663116089", "9353689775"]
-  },
-
   roshanipowerservices: {
     name: "ROSHANI POWER SERVICES",
-    logo: "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.png",
+    logo: "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.webp.png",
     email: "roshanipowerservice@gmail.com",
     phones: ["9606140897"]
   },
@@ -35,11 +28,6 @@ const COMPANIES = {
 ========================================= */
 
 const DOMAIN_MAP = {
-  "intelloelectric.com": {
-    customerId: "intelloelectric",
-    websiteDocId: "intelloelectric.com"
-  },
-
   "roshanipowerservices.com": {
     customerId: "roshanipowerservices",
     websiteDocId: "roshanipowerservice"
@@ -296,7 +284,7 @@ function escapeHTML(value) {
 
 function blockedPage(customerId) {
   const companyName = "ROSHANI POWER SERVICES";
-  const logo = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.png";
+  const logo = "https://raw.githubusercontent.com/ajayhasdapadmob/RB-Tech-Solution-Electric-/main/images/roshani-power-services-logo.webp.png";
 
   // Master Admin contact details
   const phones = [
