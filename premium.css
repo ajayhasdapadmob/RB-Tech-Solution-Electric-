@@ -1636,3 +1636,33 @@ section#home.hero-section {
         font-size: 14px !important;
     }
 }
+/* FIXED HEADER + NAVIGATION ON SCROLL */
+.site-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 99999 !important;
+  width: 100% !important;
+}
+
+/* Header ke andar logo aur navigation */
+.site-header .header-inner {
+  position: relative !important;
+  z-index: 99999 !important;
+}
+
+/* Navigation visible rahe */
+#mainNav {
+  z-index: 100000 !important;
+}
+
+/* Mobile menu */
+@media (max-width: 768px) {
+  .site-header {
+    position: sticky !important;
+    top: 0 !important;
+  }
+
+  #mainNav.active {
+    z-index: 100001 !important;
+  }
+}
