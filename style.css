@@ -2472,3 +2472,13 @@ transform: translateX(-50%) !important;
     height: 55px !important;
   }
 }
+.header-inner {
+  min-height: 55px !important;
+  height: 55px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#siteBrandLogo {
+  height: 50px !important;
+}
