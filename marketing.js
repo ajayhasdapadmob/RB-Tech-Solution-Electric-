@@ -375,8 +375,8 @@ function showVideo(item) {
 
     <video
       controls
+      autoplay
       playsinline
-      preload="none"
       ${
         poster
           ? `poster="${escapeHTML(poster)}"`
@@ -423,16 +423,18 @@ function createCard(item, type, index) {
     mediaHTML = videoURL
       ? `
         <video
-          data-video-src="${escapeHTML(videoURL)}"
+          src="${escapeHTML(videoURL)}"
           ${
             image
               ? `poster="${escapeHTML(image)}"`
               : ""
           }
+          autoplay
           muted
+          loop
           playsinline
           webkit-playsinline
-          preload="none"
+          preload="metadata"
           disablepictureinpicture
           style="width:100%;height:190px;object-fit:cover;background:#000">
         </video>
@@ -497,6 +499,23 @@ function createCard(item, type, index) {
       ${actionHTML}
     </div>
   `;
+
+  // Video autoplay
+  if (type === "videos") {
+    const video = card.querySelector("video");
+
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      video.play().catch(error => {
+        console.log("Video autoplay issue:", error);
+      });
+    }
+  }
 
   // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
@@ -799,8 +818,17 @@ function renderNormalSlider(grid, type, items) {
   track.appendChild(group2);
 
   function playAllVideos() {
-    // Intentionally do not autoplay carousel videos. Their poster images remain visible;
-    // the full video is loaded only in the video viewer when the visitor chooses it.
+    track.querySelectorAll("video").forEach(video => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+
+      video.play().catch(error => {
+        console.log("Video autoplay issue:", error);
+      });
+    });
   }
 
   const left = document.createElement("button");
@@ -906,9 +934,8 @@ function renderNormalSlider(grid, type, items) {
     if (!card) return;
 
     const clickedImage = event.target.closest("img");
-    const clickedVideo = event.target.closest("video");
 
-    if (!clickedImage && !(type === "videos" && clickedVideo)) return;
+    if (!clickedImage) return;
 
     const index = Number(card.dataset.marketingIndex);
     const item = items[index];
@@ -1054,14 +1081,14 @@ function renderHeroSlider(items = []) {
     if (type === "videos") {
       const video = document.createElement("video");
 
-      video.dataset.videoSrc = getVideo(item) || "";
+      video.src = getVideo(item);
       video.muted = true;
       video.defaultMuted = true;
-      video.autoplay = false;
+      video.autoplay = true;
       video.loop = false;
       video.controls = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
 
       video.style.width = "100%";
       video.style.height = "100%";
@@ -1178,10 +1205,11 @@ function renderHeroSlider(items = []) {
       if (!video) return;
 
       if (isActive) {
-        if (!video.src && video.dataset.videoSrc) {
-          video.src = video.dataset.videoSrc;
-        }
-        // Keep hero video paused; controls let visitors play it without blocking page load.
+        video.currentTime = 0;
+
+        video.play().catch(error => {
+          console.warn("Hero video play issue:", error);
+        });
 
       } else {
         video.pause();
@@ -1439,7 +1467,6 @@ async function resolveMarketingTenant() {
    LOAD TENANT-SPECIFIC DATA
 ===================================== */
 
-
 async function loadMarketingContent() {
   const allGrids = Object.values(SECTION_CONFIG)
     .map(config => $(config.grid))
@@ -1453,15 +1480,21 @@ async function loadMarketingContent() {
   }
 
   try {
-    // Step 1: Resolve tenant first. Do not change tenant/security logic.
     const tenantResolved = await resolveMarketingTenant();
 
     if (!tenantResolved) {
-      allGrids.forEach(grid => grid.innerHTML = "");
+      allGrids.forEach(grid => {
+        grid.innerHTML = "";
+      });
 
-      if (heroSlider) heroSlider.innerHTML = "";
+      if (heroSlider) {
+        heroSlider.innerHTML = "";
+      }
 
-      console.error("Website blocked: tenant could not be verified.");
+      console.error(
+        "Website blocked: tenant could not be verified."
+      );
+
       return;
     }
 
@@ -1469,123 +1502,137 @@ async function loadMarketingContent() {
     let oldProducts = [];
     let customerProducts = [];
 
-    // Step 2: Start the Marketing query separately.
-    const marketingPromise = getDocs(
-      query(
-        collection(db, MARKETING_COLLECTION),
-        where("customerId", "==", marketingTenantId),
-        where("active", "==", true)
-      )
-    );
-
-    // Step 3: Start product queries independently.
-    // They run in the background and do not block Marketing rendering.
-    let oldProductsPromise = Promise.resolve(null);
-    let customerProductsPromise;
+    /* =====================================
+       ROSHANI POWER SERVICES - WEBSITE
+       customerId = customer1
+    ===================================== */
 
     if (marketingWebsiteMode === "legacy") {
-      oldProductsPromise = getDocs(
-        query(
-          collection(db, "products"),
-          where("active", "==", true)
+      const results = await Promise.allSettled([
+        getDocs(
+          query(
+            collection(db, MARKETING_COLLECTION),
+            where("customerId", "==", "customer1"),
+            where("active", "==", true)
+          )
+        ),
+
+        // Old RB Tech products
+        getDocs(
+          query(
+            collection(db, "products"),
+            where("active", "==", true)
+          )
+        ),
+
+        // RB customer products
+        getDocs(
+          query(
+            collection(db, "customerProducts"),
+            where("customerId", "==", "customer1"),
+            where("active", "==", true)
+          )
         )
-      );
+      ]);
 
-      customerProductsPromise = getDocs(
-        query(
-          collection(db, "customerProducts"),
-          where("customerId", "==", "customer1"),
-          where("active", "==", true)
+      if (results[0].status === "fulfilled") {
+        marketingItems = results[0].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "RB marketing error:",
+          results[0].reason
+        );
+      }
+
+      if (results[1].status === "fulfilled") {
+        oldProducts = results[1].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "RB old products error:",
+          results[1].reason
+        );
+      }
+
+      if (results[2].status === "fulfilled") {
+        customerProducts = results[2].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "RB customer products error:",
+          results[2].reason
+        );
+      }
+    }
+
+    /* =====================================
+       INTELLO / OTHER CUSTOMER WEBSITE
+       Only current customer ID
+    ===================================== */
+
+    else if (marketingWebsiteMode === "customer") {
+      const results = await Promise.allSettled([
+        getDocs(
+          query(
+            collection(db, MARKETING_COLLECTION),
+            where("customerId", "==", marketingTenantId),
+            where("active", "==", true)
+          )
+        ),
+
+        getDocs(
+          query(
+            collection(db, "customerProducts"),
+            where("customerId", "==", marketingTenantId),
+            where("active", "==", true)
+          )
         )
-      );
+      ]);
 
-    } else if (marketingWebsiteMode === "customer") {
-      customerProductsPromise = getDocs(
-        query(
-          collection(db, "customerProducts"),
-          where("customerId", "==", marketingTenantId),
-          where("active", "==", true)
-        )
-      );
+      if (results[0].status === "fulfilled") {
+        marketingItems = results[0].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
 
-    } else {
-      console.error("Unknown website mode:", marketingWebsiteMode);
-      return;
+      } else {
+        console.error(
+          "Customer marketing error:",
+          results[0].reason
+        );
+      }
+
+      if (results[1].status === "fulfilled") {
+        customerProducts = results[1].value.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+
+      } else {
+        console.error(
+          "Customer products error:",
+          results[1].reason
+        );
+      }
+
+      // Never load RB old products on a customer website
+      oldProducts = [];
     }
 
-    // Step 4: Wait ONLY for Marketing data.
-    const marketingResult = await Promise.allSettled([
-      marketingPromise
-    ]);
+    /* =====================================
+       CONVERT PRODUCTS TO GALLERY
+    ===================================== */
 
-    if (marketingResult[0].status === "fulfilled") {
-      marketingItems = marketingResult[0].value.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-
-    } else {
-      console.error(
-        "Marketing query error:",
-        marketingResult[0].reason
-      );
-    }
-
-    // Step 5: Show Hero, News, Brochures and other sections immediately
-    // after Marketing data arrives. Products are NOT awaited here.
-    renderHeroSlider(marketingItems);
-
-    Object.keys(SECTION_CONFIG).forEach(type => {
-      renderSection(type, marketingItems);
-    });
-
-    console.log("Marketing rendered without waiting for products.");
-    console.log("Website mode:", marketingWebsiteMode);
-    console.log("Tenant ID:", marketingTenantId);
-    console.log("Marketing items:", marketingItems.length);
-
-    // Step 6: Now wait for the independent product queries.
-    const productResults = await Promise.allSettled([
-      oldProductsPromise,
-      customerProductsPromise
-    ]);
-
-    if (
-      marketingWebsiteMode === "legacy" &&
-      productResults[0].status === "fulfilled" &&
-      productResults[0].value
-    ) {
-      oldProducts = productResults[0].value.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-
-    } else if (
-      marketingWebsiteMode === "legacy" &&
-      productResults[0].status === "rejected"
-    ) {
-      console.error(
-        "RB old products error:",
-        productResults[0].reason
-      );
-    }
-
-    const customerResult = productResults[1];
-
-    if (customerResult.status === "fulfilled") {
-      customerProducts = customerResult.value.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-
-    } else {
-      console.error(
-        "Customer products error:",
-        customerResult.reason
-      );
-    }
-
-    // Step 7: Add products to Gallery only after products arrive.
     const oldProductGallery = oldProducts
       .map(convertOldProductToGallery)
       .filter(Boolean);
@@ -1600,16 +1647,40 @@ async function loadMarketingContent() {
       ...customerProductGallery
     ];
 
-    // Refresh Hero and Gallery with product images.
-    // News and Brochures are not unnecessarily rendered again.
-    renderHeroSlider(allMarketingItems);
-    renderSection("gallery", allMarketingItems);
+    /* =====================================
+       HOMEPAGE TOP SLIDER
+    ===================================== */
 
-    // Step 8: Debug information.
+    renderHeroSlider(allMarketingItems);
+
+    /* =====================================
+       RENDER ALL SECTIONS
+    ===================================== */
+
+    Object.keys(SECTION_CONFIG).forEach(type => {
+      renderSection(type, allMarketingItems);
+    });
+
+    /* =====================================
+       DEBUG INFORMATION
+    ===================================== */
+
+    console.log("Website mode:", marketingWebsiteMode);
+    console.log("Tenant ID:", marketingTenantId);
+
+    console.log("Marketing items:", marketingItems.length);
     console.log("Old products:", oldProducts.length);
     console.log("Customer products:", customerProducts.length);
-    console.log("Old product gallery:", oldProductGallery.length);
-    console.log("Customer product gallery:", customerProductGallery.length);
+
+    console.log(
+      "Old product gallery:",
+      oldProductGallery.length
+    );
+
+    console.log(
+      "Customer product gallery:",
+      customerProductGallery.length
+    );
 
     const finalGallery = getUniqueGalleryItems(
       allMarketingItems.filter(item =>
@@ -1618,7 +1689,10 @@ async function loadMarketingContent() {
       )
     );
 
-    console.log("Final unique Gallery photos:", finalGallery.length);
+    console.log(
+      "Final unique Gallery photos:",
+      finalGallery.length
+    );
 
     console.log(
       "Hero media items:",
