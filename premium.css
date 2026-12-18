@@ -899,3 +899,108 @@ section:not(.hero-section){padding:82px clamp(20px,6vw,90px)!important}section:n
     max-width: 100% !important;
   }
 }
+
+
+/* ===== FULL PRODUCT IMAGE VIEWER ===== */
+.rb-detail-photo {
+  position: relative;
+  flex-direction: column;
+  gap: 12px;
+}
+.rb-view-full-image {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #075985;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.rb-view-full-image:hover { background: #087fbd; transform: translateY(-1px); }
+.rb-product-image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 70px 20px 28px;
+  background: rgba(0, 0, 0, .94);
+}
+.rb-image-viewer-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #071b2b;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rb-image-viewer-toolbar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rb-image-viewer-toolbar button {
+  min-width: 42px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 7px;
+  background: rgba(255,255,255,.13);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.rb-image-viewer-toolbar .rb-image-zoom-reset { font-size: 12px; }
+.rb-image-viewer-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.rb-image-viewer-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform .18s ease;
+  cursor: zoom-in;
+}
+.rb-image-viewer-hint {
+  margin: 0;
+  color: rgba(255,255,255,.8);
+  font-size: 12px;
+  text-align: center;
+}
+body.rb-image-viewer-open { overflow: hidden !important; }
+@media (max-width: 600px) {
+  .rb-product-image-viewer { padding: 76px 10px 22px; }
+  .rb-image-viewer-toolbar { top: 18px; left: 10px; gap: 5px; }
+  .rb-image-viewer-close { top: 14px; right: 10px; width: 42px; height: 42px; }
+  .rb-image-viewer-stage { min-height: 0; }
+  .rb-image-viewer-photo { max-width: 100%; max-height: 100%; }
+}
