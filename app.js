@@ -21,8 +21,8 @@ const MEDIA_API_BASE =
   "https://rb-tech-media-api.ajayhasda623.workers.dev";
 
 const PUBLIC_BRAND_NAME = "ROSHANI POWER SERVICES";
-const ROSHANI_LOGO = "images/roshani-power-services-logo.webp.png";
-const DEFAULT_IMAGE = "images/roshani-power-services-logo.webp.png";
+const ROSHANI_LOGO = "images/roshani-power-services-logo.png";
+const DEFAULT_IMAGE = "images/roshani-power-services-logo.png";
 const LEGACY_WHATSAPP_NUMBER = "919606140897";
 
 let currentTenantId = null;
@@ -362,15 +362,15 @@ function renderCategoryImages() {
 
 /* ================= PRODUCT LOADING ================= */
 
-async function loadProducts({ render = true } = {}) {
+async function loadProducts() {
   const grid = document.getElementById("productGrid");
   const trendingGrid = document.getElementById("trendingGrid");
 
-  if (render && grid) {
-    grid.innerHTML = "<p>Loading products...</p>";
-  }
+  if (grid) grid.innerHTML = "<p>Loading products...</p>";
 
   try {
+    const productMap = new Map();
+
     const productQuery = query(
       collection(db, "customerProducts"),
       where("customerId", "==", currentTenantId),
@@ -379,32 +379,31 @@ async function loadProducts({ render = true } = {}) {
 
     const productSnap = await getDocs(productQuery);
 
-    allProducts = productSnap.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
+    productSnap.forEach(item => {
+      productMap.set(item.id, {
+        id: item.id,
+        ...item.data()
+      });
+    });
 
+    allProducts = Array.from(productMap.values());
     filteredProducts = [...allProducts];
 
-    if (render) {
-      renderProducts();
-      renderTrendingProducts();
-    }
+    renderProducts();
+    renderTrendingProducts();
 
   } catch (error) {
     console.error("Product loading error:", error);
 
-    if (render && grid) {
+    if (grid) {
       grid.innerHTML =
         "<p>Unable to load products. Please try again later.</p>";
     }
 
-    if (render && trendingGrid) {
+    if (trendingGrid) {
       trendingGrid.innerHTML =
         "<p>Trending products are currently unavailable.</p>";
     }
-
-    throw error;
   }
 }
 
@@ -710,9 +709,12 @@ function openProductDetails(productId) {
 
         <div class="rb-detail-product">
           <div class="rb-detail-photo">
-            <img src="${escapeHTML(getProductImage(product))}"
+            <img id="rbDetailProductImage" src="${escapeHTML(getProductImage(product))}"
               alt="${escapeHTML(getProductName(product))}"
               onerror="this.onerror=null;this.src='${getFallbackImage()}'">
+            <button type="button" class="rb-view-full-image" id="rbViewFullImage">
+              <span aria-hidden="true">⛶</span> View Full Image
+            </button>
           </div>
 
           <div class="rb-detail-summary">
@@ -773,6 +775,12 @@ function openProductDetails(productId) {
   document.getElementById("modalClose")
     ?.addEventListener("click", closeProductModal);
 
+  document.getElementById("rbViewFullImage")
+    ?.addEventListener("click", () => {
+      const image = document.getElementById("rbDetailProductImage");
+      if (image) openProductImageViewer(image.src, image.alt);
+    });
+
   document.getElementById("productWhatsApp")
     ?.addEventListener("click", () => whatsappProduct(productId));
 
@@ -783,7 +791,76 @@ function openProductDetails(productId) {
     ?.addEventListener("submit", submitProductRFI);
 }
 
+/* ================= FULL PRODUCT IMAGE VIEWER ================= */
+
+function openProductImageViewer(imageUrl, imageAlt = "Product image") {
+  closeProductImageViewer();
+
+  const viewer = document.createElement("div");
+  viewer.className = "rb-product-image-viewer";
+  viewer.id = "rbProductImageViewer";
+  viewer.setAttribute("role", "dialog");
+  viewer.setAttribute("aria-modal", "true");
+  viewer.setAttribute("aria-label", "Full product image");
+
+  viewer.innerHTML = `
+    <button type="button" class="rb-image-viewer-close"
+      aria-label="Close full image">×</button>
+    <div class="rb-image-viewer-toolbar">
+      <button type="button" class="rb-image-zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" class="rb-image-zoom-reset">Fit to screen</button>
+      <button type="button" class="rb-image-zoom-in" aria-label="Zoom in">+</button>
+    </div>
+    <div class="rb-image-viewer-stage">
+      <img class="rb-image-viewer-photo" src="${escapeHTML(imageUrl)}"
+        alt="${escapeHTML(imageAlt)}">
+    </div>
+    <p class="rb-image-viewer-hint">Use + / − to zoom. On mobile, pinch to zoom.</p>
+  `;
+
+  document.body.appendChild(viewer);
+  document.body.classList.add("rb-image-viewer-open");
+
+  const photo = viewer.querySelector(".rb-image-viewer-photo");
+  let zoom = 1;
+  const applyZoom = () => {
+    photo.style.transform = `scale(${zoom})`;
+    photo.style.cursor = zoom > 1 ? "zoom-out" : "zoom-in";
+  };
+
+  viewer.querySelector(".rb-image-viewer-close")
+    .addEventListener("click", closeProductImageViewer);
+  viewer.querySelector(".rb-image-zoom-in")
+    .addEventListener("click", () => { zoom = Math.min(zoom + 0.25, 3); applyZoom(); });
+  viewer.querySelector(".rb-image-zoom-out")
+    .addEventListener("click", () => { zoom = Math.max(zoom - 0.25, 1); applyZoom(); });
+  viewer.querySelector(".rb-image-zoom-reset")
+    .addEventListener("click", () => { zoom = 1; applyZoom(); });
+  photo.addEventListener("click", () => {
+    zoom = zoom > 1 ? 1 : 1.5;
+    applyZoom();
+  });
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer) closeProductImageViewer();
+  });
+  viewer._escapeHandler = event => {
+    if (event.key === "Escape") closeProductImageViewer();
+  };
+  document.addEventListener("keydown", viewer._escapeHandler);
+}
+
+function closeProductImageViewer() {
+  const viewer = document.getElementById("rbProductImageViewer");
+  if (!viewer) return;
+  if (viewer._escapeHandler) {
+    document.removeEventListener("keydown", viewer._escapeHandler);
+  }
+  viewer.remove();
+  document.body.classList.remove("rb-image-viewer-open");
+}
+
 function closeProductModal() {
+  closeProductImageViewer();
   const modal = document.getElementById("productModal");
 
   if (modal) {
@@ -1046,12 +1123,12 @@ window.closeProductModal = closeProductModal;
 
 /* ================= INITIALIZE WEBSITE ================= */
 
-
 async function initializeWebsite() {
-  // Show branding immediately from local HTML/assets.
+
+  // Show static branding immediately
   showInstantWebsiteBranding();
 
-  // Set up interactions without waiting for Firebase.
+  // Setup website interactions immediately
   document.getElementById("searchInput")
     ?.addEventListener("input", filterProducts);
 
@@ -1062,49 +1139,36 @@ async function initializeWebsite() {
   setupModalEvents();
   setupWebsiteInquiryForm();
 
-  const grid = document.getElementById("productGrid");
-  const trendingGrid = document.getElementById("trendingGrid");
-
+  // Verify tenant in background
   try {
-    // Verify tenant before requesting customer products.
-    const tenantResolved = await resolveWebsiteTenant();
+    const tenantReady = await resolveWebsiteTenant();
 
-    if (!tenantResolved) {
+    if (!tenantReady) {
       showExpiredWebsite();
       return;
     }
 
-    // Apply verified customer branding immediately.
+    // Apply verified customer branding
     applyTenantBranding();
 
-    console.log("Tenant verified:", currentTenantId);
-
-    // Start products only after verification.
-    // Other page sections do not need to wait for this function.
-    loadProducts({ render: true }).catch(error => {
+    // Load products only after verification
+    loadProducts().catch(error => {
       console.error("Product loading error:", error);
-
-      if (grid) {
-        grid.innerHTML =
-          "<p>Unable to load products. Please try again later.</p>";
-      }
-
-      if (trendingGrid) {
-        trendingGrid.innerHTML =
-          "<p>Trending products are currently unavailable.</p>";
-      }
     });
+
+    console.log(
+      "Customer website initialized:",
+      currentTenantId
+    );
 
   } catch (error) {
     console.error("Website initialization error:", error);
 
+    const grid = document.getElementById("productGrid");
+
     if (grid) {
       grid.innerHTML =
         "<p>Website configuration could not be verified.</p>";
-    }
-
-    if (trendingGrid) {
-      trendingGrid.innerHTML = "";
     }
 
     showMessage(
