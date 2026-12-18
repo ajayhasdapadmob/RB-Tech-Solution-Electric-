@@ -2146,7 +2146,7 @@ select:focus-visible {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center !important;
   transform: translateX(-50%) !important;
   padding: 0 !important;
@@ -2387,7 +2387,7 @@ transform: translateX(-50%) !important;
   max-width: none !important;
   height: 100% !important;
   max-height: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
   transform: none !important;
   padding: 0 !important;
@@ -2404,7 +2404,7 @@ transform: translateX(-50%) !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center center !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -2433,5 +2433,42 @@ transform: translateX(-50%) !important;
     height: 280px !important;
     min-height: 280px !important;
     max-height: 280px !important;
+  }
+}
+
+/* ===== WHITE HEADER PLATE SIZE REDUCE ===== */
+
+.header-inner {
+  min-height: 68px !important;
+  height: 68px !important;
+  padding: 4px 5% !important;
+  gap: 15px !important;
+}
+
+/* Logo size */
+#siteBrandLogo {
+  width: 210px !important;
+  height: 62px !important;
+  object-fit: contain !important;
+}
+
+/* Navigation menu spacing */
+#mainNav > a,
+#mainNav > .nav-dropdown > a {
+  padding: 10px 9px !important;
+  font-size: 14px !important;
+}
+
+/* Mobile header */
+@media (max-width: 768px) {
+  .header-inner {
+    min-height: 62px !important;
+    height: 62px !important;
+    padding: 4px 4% !important;
+  }
+
+  #siteBrandLogo {
+    width: 175px !important;
+    height: 55px !important;
   }
 }
