@@ -1058,3 +1058,36 @@ body.rb-image-viewer-open { overflow: hidden !important; }
 @media (max-width: 600px) {
   #home.hero-section { height: 48svh !important; min-height: 280px !important; }
 }
+
+
+/* FINAL FIX: SHOW COMPLETE HERO SLIDER MEDIA WITHOUT CROPPING */
+#heroMarketingSlider,
+#heroMarketingSlider .hero-marketing-slide {
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video,
+#heroMarketingSlider > .hero-static-image {
+  position: relative !important;
+  inset: auto !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+#heroMarketingSlider .hero-marketing-slide {
+  align-items: center !important;
+  justify-content: center !important;
+  background: #ffffff !important;
+}
