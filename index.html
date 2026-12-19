@@ -626,7 +626,39 @@ body.show-print-press #printPress {
   border: 0 !important;
   margin: 0 !important;
 }
+/* EXTEND CURRENT HERO SLIDE IMAGE BELOW SLIDER */
+.hero-section {
+    overflow: visible !important;
+    isolation: isolate;
+}
 
+.hero-marketing-slider {
+    overflow: visible !important;
+    z-index: 0 !important;
+}
+
+.hero-marketing-slide {
+    overflow: visible !important;
+}
+
+.hero-marketing-backdrop {
+    bottom: -100px !important;
+    filter: blur(12px) !important;
+}
+
+/* Keep hero text and buttons above the image */
+.premium-hero-content,
+.premium-hero-bottom {
+    position: relative;
+    z-index: 5;
+}
+
+/* Keep next section above the extended background */
+#trending {
+    position: relative;
+    z-index: 2;
+    background: #fff;
+}
   </style>
   <link rel="stylesheet" href="premium.css">
 
