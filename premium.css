@@ -1113,7 +1113,7 @@ body .newsletter-section a {
 
 #heroMarketingSlider .hero-marketing-slide img,
 #heroMarketingSlider .hero-marketing-slide video {
-  object-fit: contain !important;
+  object-fit: cover !important;
   object-position: center center !important;
 }
 /* TRENDING PRODUCTS - TOP SPACE */
