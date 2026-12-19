@@ -1137,7 +1137,12 @@ function renderHeroSlider(items = []) {
       const total = slides.length;
 
       let position = (i - currentIndex + total) % total;
-
+      slide.classList.toggle(
+     "active",
+      position === 0 ||
+      position === 1 ||
+      position === total - 1
+      );
       slide.style.setProperty("position", "absolute", "important");
       slide.style.setProperty("top", "0", "important");
       slide.style.setProperty("height", "100%", "important");
