@@ -630,6 +630,37 @@ body.show-print-press #printPress {
   </style>
   <link rel="stylesheet" href="premium.css">
 
+<style>
+/* ROSHANI HERO SLIDER - FILL COMPLETE AREA */
+
+#heroMarketingSlider {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+</style>
+
   <script>
     document.addEventListener("error", function(event) {
       const img = event.target;
