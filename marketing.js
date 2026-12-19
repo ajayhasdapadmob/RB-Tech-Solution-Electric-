@@ -1092,7 +1092,33 @@ function renderHeroSlider(items = []) {
     media.style.setProperty("top", "auto", "important");
     media.style.setProperty("margin", "0", "important");
     media.style.setProperty("background", "#071b2b", "important");
+    // SMART FIT BACKGROUND - SAME IMAGE BLURRED
+const backdrop = document.createElement("div");
+backdrop.className = "hero-marketing-backdrop";
 
+const backdropImage = type === "videos"
+  ? getImage(item)
+  : getImage(item);
+
+backdrop.style.position = "absolute";
+backdrop.style.inset = "-25px";
+backdrop.style.zIndex = "0";
+backdrop.style.backgroundColor = "#071b2b";
+backdrop.style.backgroundImage = backdropImage
+  ? `url("${backdropImage.replace(/["\\]/g, "")}")`
+  : "none";
+backdrop.style.backgroundPosition = "center";
+backdrop.style.backgroundSize = "cover";
+backdrop.style.backgroundRepeat = "no-repeat";
+backdrop.style.filter = "blur(22px)";
+backdrop.style.transform = "scale(1.08)";
+
+slide.appendChild(backdrop);
+
+media.style.setProperty("position", "relative", "important");
+media.style.setProperty("z-index", "1", "important");
+media.style.setProperty("object-fit", "contain", "important");
+media.style.setProperty("background", "transparent", "important");
     slide.appendChild(media);
     slider.appendChild(slide);
     slides.push(slide);
@@ -1127,64 +1153,70 @@ function renderHeroSlider(items = []) {
 
   slider.append(previous, next, dots);
 
-  // Three-image layout: previous, center and next.
-  function showSlide(index) {
-    clearTimeout(autoSlideTimer);
+  // SINGLE IMAGE SMART FIT SLIDER
+function showSlide(index) {
+  clearTimeout(autoSlideTimer);
 
-    currentIndex = (index + slides.length) % slides.length;
+  currentIndex = (index + slides.length) % slides.length;
 
-    slides.forEach((slide, i) => {
-      const total = slides.length;
+  slides.forEach((slide, i) => {
+    const isActive = i === currentIndex;
 
-      let position = (i - currentIndex + total) % total;
-      slide.classList.toggle("active", position === 0);
-      slide.style.setProperty("position", "absolute", "important");
-      slide.style.setProperty("top", "0", "important");
-      slide.style.setProperty("height", "100%", "important");
-      slide.style.setProperty("margin", "0", "important");
-      slide.style.setProperty("padding", "0", "important");
-      slide.style.setProperty("overflow", "hidden", "important");
-      slide.style.setProperty("display", "none", "important");
-      slide.style.setProperty("align-items", "center", "important");
-      slide.style.setProperty("justify-content", "center", "important");
-      slide.style.setProperty("background", "#071b2b", "important");
+    slide.classList.toggle("active", isActive);
 
-      if (total === 1) {
-        if (position === 0) {
-          setSlidePosition(slide, 0, 100, 0);
-        }
-      } else if (position === 0) {
-        setSlidePosition(slide, 25, 50, 3);
-      } else if (position === total - 1) {
-        setSlidePosition(slide, 0, 25, 2);
-      } else if (position === 1) {
-        setSlidePosition(slide, 75, 25, 2);
-      }
+    slide.style.setProperty("position", "absolute", "important");
+    slide.style.setProperty("inset", "0", "important");
+    slide.style.setProperty("top", "0", "important");
+    slide.style.setProperty("left", "0", "important");
+    slide.style.setProperty("right", "0", "important");
+    slide.style.setProperty("width", "100%", "important");
+    slide.style.setProperty("height", "100%", "important");
+    slide.style.setProperty("padding", "0", "important");
+    slide.style.setProperty("margin", "0", "important");
+    slide.style.setProperty("overflow", "hidden", "important");
+    slide.style.setProperty("display", isActive ? "flex" : "none", "important");
+    slide.style.setProperty("align-items", "center", "important");
+    slide.style.setProperty("justify-content", "center", "important");
+    slide.style.setProperty("background", "#071b2b", "important");
+    slide.style.setProperty("z-index", isActive ? "3" : "0", "important");
 
-      const video = slide.querySelector("video");
+    const media = slide.querySelector("img, video");
 
-      if (video) {
-        if (position === 0) {
-          video.currentTime = 0;
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-          video.currentTime = 0;
-        }
-      }
-    });
-
-    dotButtons.forEach((dot, i) => {
-      dot.classList.toggle("active", i === currentIndex);
-    });
-
-    const activeVideo = slides[currentIndex].querySelector("video");
-
-    if (!activeVideo && totalSlides() > 1) {
-      autoSlideTimer = setTimeout(nextSlide, 5000);
+    if (media) {
+      media.style.setProperty("width", "100%", "important");
+      media.style.setProperty("height", "100%", "important");
+      media.style.setProperty("max-width", "100%", "important");
+      media.style.setProperty("max-height", "100%", "important");
+      media.style.setProperty("object-fit", "contain", "important");
+      media.style.setProperty("object-position", "center center", "important");
+      media.style.setProperty("position", "relative", "important");
+      media.style.setProperty("z-index", "1", "important");
+      media.style.setProperty("background", "transparent", "important");
     }
-  }
 
+    const video = slide.querySelector("video");
+
+    if (video) {
+      if (isActive) {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.currentTime = 0;
+      }
+    }
+  });
+
+  dotButtons.forEach((dot, i) => {
+    dot.classList.toggle("active", i === currentIndex);
+  });
+
+  const activeVideo = slides[currentIndex].querySelector("video");
+
+  if (!activeVideo && slides.length > 1) {
+    autoSlideTimer = setTimeout(nextSlide, 5000);
+  }
+}
   function setSlidePosition(slide, left, width, layer) {
     slide.style.setProperty("display", "flex", "important");
     slide.style.setProperty("left", left + "%", "important");
