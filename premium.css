@@ -1092,3 +1092,18 @@ body .newsletter-section a {
     max-width: 100% !important;
     max-height: 100% !important;
 }
+/* FINAL FIX - FULL WIDTH SLIDER IMAGE WITHOUT CROPPING */
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video,
+#heroMarketingSlider > .hero-static-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+}
