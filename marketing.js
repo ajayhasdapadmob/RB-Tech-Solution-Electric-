@@ -1083,7 +1083,7 @@ function renderHeroSlider(items = []) {
     media.style.setProperty("height", "100%", "important");
     media.style.setProperty("max-width", "100%", "important");
     media.style.setProperty("max-height", "100%", "important");
-    media.style.setProperty("object-fit", "contain", "important");
+    media.style.setProperty("object-fit", "cover", "important");
     media.style.setProperty("object-position", "center center", "important");
     media.style.setProperty("position", "relative", "important");
     media.style.setProperty("inset", "auto", "important");
@@ -1187,7 +1187,7 @@ function showSlide(index) {
       media.style.setProperty("height", "100%", "important");
       media.style.setProperty("max-width", "100%", "important");
       media.style.setProperty("max-height", "100%", "important");
-      media.style.setProperty("object-fit", "contain", "important");
+      media.style.setProperty("object-fit", "cover", "important");
       media.style.setProperty("object-position", "center center", "important");
       media.style.setProperty("position", "relative", "important");
       media.style.setProperty("z-index", "1", "important");
