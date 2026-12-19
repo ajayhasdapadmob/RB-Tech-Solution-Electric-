@@ -2287,3 +2287,72 @@ transform: translateX(-50%) !important;
 .newsletter-section a {
     color: #ffffff !important;
 }
+
+/* =========================================
+   HERO MARKETING SLIDER - FINAL FIX
+========================================= */
+
+/* Home section: remove extra height */
+#home.hero-section {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Slider: fixed visible area */
+#heroMarketingSlider {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 330px !important;
+    min-height: 330px !important;
+    max-height: 330px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+}
+
+/* Each slide stays inside slider */
+#heroMarketingSlider .hero-marketing-slide {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+
+/* Show complete image without cropping */
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider > .hero-static-image {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    transform: none !important;
+    padding: 5px !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+}
+
+/* Mobile slider */
+@media (max-width: 768px) {
+    #heroMarketingSlider {
+        height: 220px !important;
+        min-height: 220px !important;
+        max-height: 220px !important;
+    }
+}
