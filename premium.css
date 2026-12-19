@@ -1081,29 +1081,3 @@ body .newsletter-section a {
     border: none !important;
 }
 
-/* LEFT AND RIGHT SLIDER IMAGE FITTING FIX */
-/* Keep slider height and vertical position unchanged */
-
-#heroMarketingSlider .hero-marketing-slide img,
-#heroMarketingSlider .hero-marketing-slide video,
-#heroMarketingSlider > .hero-static-image {
-    object-fit: contain !important;
-    object-position: center center !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-}
-/* FINAL FIX - FULL WIDTH SLIDER IMAGE WITHOUT CROPPING */
-
-#heroMarketingSlider .hero-marketing-slide img,
-#heroMarketingSlider .hero-marketing-slide video,
-#heroMarketingSlider > .hero-static-image {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: contain !important;
-    object-position: center center !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-}
