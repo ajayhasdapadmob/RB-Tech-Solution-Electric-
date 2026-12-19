@@ -1124,3 +1124,56 @@ body .newsletter-section a {
 #home + #trending {
     margin-top: 35px !important;
 }
+
+/* ROSHANI - FULL HERO SLIDER IMAGE FIX */
+
+.hero-section {
+  position: relative !important;
+  width: 100% !important;
+  height: 65vh !important;
+  min-height: 460px !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+@media (max-width: 800px) {
+  .hero-section {
+    height: 65vh !important;
+    min-height: 380px !important;
+  }
+}
