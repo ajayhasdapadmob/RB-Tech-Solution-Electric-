@@ -1091,3 +1091,28 @@ body .newsletter-section a {
     object-fit: contain !important;
     background: #ffffff !important;
 }
+/* SMART FIT HERO SLIDER */
+#heroMarketingSlider {
+  position: absolute !important;
+  overflow: hidden !important;
+  background: #071b2b !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background: #071b2b !important;
+}
+
+#heroMarketingSlider .hero-marketing-backdrop {
+  pointer-events: none !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider .hero-marketing-slide video {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
