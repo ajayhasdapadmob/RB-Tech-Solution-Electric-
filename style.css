@@ -2146,7 +2146,7 @@ select:focus-visible {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center !important;
   transform: translateX(-50%) !important;
   padding: 0 !important;
