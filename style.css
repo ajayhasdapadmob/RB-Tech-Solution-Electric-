@@ -947,8 +947,8 @@ section {
 
 .newsletter-section {
   padding: 45px 6%;
-  background: linear-gradient(135deg, #07182b, #0c2742) !important;
-  color: #ffffff !important;
+  background: var(--green-dark);
+  color: white;
   text-align: center;
 }
 
@@ -2272,87 +2272,4 @@ transform: translateX(-50%) !important;
     font-weight: 800 !important;
     padding: 15px 14px !important;
   }
-}
-/* Need an Electrical Solution - Background Fix */
-.newsletter-section {
-    background: linear-gradient(135deg, #07182b, #0c2742) !important;
-    color: #ffffff !important;
-}
-
-.newsletter-section h2,
-.newsletter-section p {
-    color: #ffffff !important;
-}
-
-.newsletter-section a {
-    color: #ffffff !important;
-}
-
-/* =========================================
-   HERO MARKETING SLIDER - FINAL FIX
-========================================= */
-
-/* Home section: remove extra height */
-#home.hero-section {
-    display: block !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-}
-
-/* Slider: fixed visible area */
-#heroMarketingSlider {
-    position: relative !important;
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 330px !important;
-    min-height: 330px !important;
-    max-height: 330px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    background: #ffffff !important;
-}
-
-/* Each slide stays inside slider */
-#heroMarketingSlider .hero-marketing-slide {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: hidden !important;
-}
-
-/* Show complete image without cropping */
-#heroMarketingSlider .hero-marketing-slide img,
-#heroMarketingSlider > .hero-static-image {
-    position: relative !important;
-    inset: auto !important;
-    display: block !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: contain !important;
-    object-position: center center !important;
-    transform: none !important;
-    padding: 5px !important;
-    margin: 0 auto !important;
-    background: #ffffff !important;
-}
-
-/* Mobile slider */
-@media (max-width: 768px) {
-    #heroMarketingSlider {
-        height: 220px !important;
-        min-height: 220px !important;
-        max-height: 220px !important;
-    }
 }
