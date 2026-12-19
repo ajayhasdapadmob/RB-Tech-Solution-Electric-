@@ -1101,7 +1101,21 @@ const backdropImage = type === "videos"
   : getImage(item);
 
 backdrop.style.position = "absolute";
-backdrop.style.inset = "-25px";
+backdrop.style.position = "absolute";
+backdrop.style.top = "0";
+backdrop.style.left = "0";
+backdrop.style.right = "0";
+backdrop.style.bottom = "-100px";
+backdrop.style.zIndex = "0";
+backdrop.style.backgroundColor = "#071b2b";
+backdrop.style.backgroundImage = backdropImage
+  ? `url("${backdropImage.replace(/["\\]/g, "")}")`
+  : "none";
+backdrop.style.backgroundPosition = "center center";
+backdrop.style.backgroundSize = "cover";
+backdrop.style.backgroundRepeat = "no-repeat";
+backdrop.style.filter = "blur(10px)";
+backdrop.style.transform = "scale(1.08)";
 backdrop.style.zIndex = "0";
 backdrop.style.backgroundColor = "#071b2b";
 backdrop.style.backgroundImage = backdropImage
