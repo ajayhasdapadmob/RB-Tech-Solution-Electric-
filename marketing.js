@@ -1130,15 +1130,16 @@ function renderHeroSlider(items = []) {
       img.src = getImage(item);
       img.alt = item.title || "Roshani Power Services Gallery";
 
-      img.loading = index === 0 ? "eager" : "lazy";
+      img.loading = "eager";
       img.decoding = "async";
+      img.fetchPriority = index === 0 ? "high" : "low";
 
       img.style.display = "block";
       img.style.width = "100%";
       img.style.height = "100%";
       img.style.maxWidth = "100%";
       img.style.maxHeight = "100%";
-      img.style.objectFit = "cover";
+      img.style.objectFit = "contain";
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
