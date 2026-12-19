@@ -1120,3 +1120,7 @@ body .newsletter-section a {
 #trending {
     padding-top: 60px !important;
 }
+/* SPACE BETWEEN HERO AND TRENDING PRODUCTS */
+#home + #trending {
+    margin-top: 35px !important;
+}
