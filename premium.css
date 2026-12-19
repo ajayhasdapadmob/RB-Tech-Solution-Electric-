@@ -1080,4 +1080,14 @@ body .newsletter-section a {
     color: #ffffff !important;
     border: none !important;
 }
+/* SLIDER BACKGROUND - REMOVE BLACK SIDE SPACE */
+#heroMarketingSlider,
+#heroMarketingSlider .hero-marketing-slide {
+    background: #ffffff !important;
+}
 
+#heroMarketingSlider .hero-marketing-slide img,
+#heroMarketingSlider > .hero-static-image {
+    object-fit: contain !important;
+    background: #ffffff !important;
+}
