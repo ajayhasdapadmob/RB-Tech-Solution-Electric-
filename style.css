@@ -2273,3 +2273,17 @@ transform: translateX(-50%) !important;
     padding: 15px 14px !important;
   }
 }
+/* Need an Electrical Solution - Background Fix */
+.newsletter-section {
+    background: linear-gradient(135deg, #07182b, #0c2742) !important;
+    color: #ffffff !important;
+}
+
+.newsletter-section h2,
+.newsletter-section p {
+    color: #ffffff !important;
+}
+
+.newsletter-section a {
+    color: #ffffff !important;
+}
