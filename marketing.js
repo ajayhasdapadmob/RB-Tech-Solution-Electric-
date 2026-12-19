@@ -1132,7 +1132,7 @@ function renderHeroSlider(items = []) {
 
       img.loading = "eager";
       img.decoding = "async";
-      img.fetchPriority = index === 0 ? "high" : "low";
+      img.fetchPriority = index === 0 ? "high" : "auto";
 
       img.style.display = "block";
       img.style.width = "100%";
@@ -1140,6 +1140,7 @@ function renderHeroSlider(items = []) {
       img.style.maxWidth = "100%";
       img.style.maxHeight = "100%";
       img.style.objectFit = "contain";
+      img.style.objectPosition = "center center";
       img.style.objectPosition = "center center";
       img.style.flexShrink = "0";
 
