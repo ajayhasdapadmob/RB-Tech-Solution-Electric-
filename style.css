@@ -947,8 +947,8 @@ section {
 
 .newsletter-section {
   padding: 45px 6%;
-  background: var(--green-dark);
-  color: white;
+  background: linear-gradient(135deg, #07182b, #0c2742) !important;
+  color: #ffffff !important;
   text-align: center;
 }
 
