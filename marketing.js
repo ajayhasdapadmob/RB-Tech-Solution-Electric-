@@ -1110,7 +1110,7 @@ backdrop.style.backgroundImage = backdropImage
 backdrop.style.backgroundPosition = "center";
 backdrop.style.backgroundSize = "cover";
 backdrop.style.backgroundRepeat = "no-repeat";
-backdrop.style.filter = "blur(22px)";
+backdrop.style.filter = "blur(10px)";
 backdrop.style.transform = "scale(1.08)";
 
 slide.appendChild(backdrop);
