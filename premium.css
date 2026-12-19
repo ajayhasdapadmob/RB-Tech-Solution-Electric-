@@ -1116,3 +1116,7 @@ body .newsletter-section a {
   object-fit: contain !important;
   object-position: center center !important;
 }
+/* TRENDING PRODUCTS - TOP SPACE */
+#trending {
+    padding-top: 45px !important;
+}
