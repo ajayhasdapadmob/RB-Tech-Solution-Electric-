@@ -1187,7 +1187,7 @@ function showSlide(index) {
     slide.style.setProperty("height", "100%", "important");
     slide.style.setProperty("padding", "0", "important");
     slide.style.setProperty("margin", "0", "important");
-    slide.style.setProperty("overflow", "hidden", "important");
+    slide.style.setProperty("overflow", "visible", "important");
     slide.style.setProperty("display", isActive ? "flex" : "none", "important");
     slide.style.setProperty("align-items", "center", "important");
     slide.style.setProperty("justify-content", "center", "important");
