@@ -1018,150 +1018,94 @@ function renderSection(type, items) {
 ===================================== */
 
 
-
 function renderHeroSlider(items = []) {
   const slider = $("heroMarketingSlider");
 
-  if (!slider) {
-    console.warn("heroMarketingSlider element not found");
-    return;
-  }
+  if (!slider) return;
 
-  // Only active Gallery photos and Videos
   const mediaItems = items.filter(item => {
     const type = String(item.type || "").trim().toLowerCase();
 
     if (item.active !== true) return false;
 
-    if (type === "videos") {
-      return Boolean(getVideo(item));
-    }
-
-    if (type === "gallery") {
-      return Boolean(getImage(item));
-    }
+    if (type === "videos") return Boolean(getVideo(item));
+    if (type === "gallery") return Boolean(getImage(item));
 
     return false;
   });
 
-  console.log("Hero slider source items:", items.length);
-  console.log("Hero slider filtered items:", mediaItems.length);
-
-  if (!mediaItems.length) {
-    console.warn("No active Gallery photos or Videos found for hero slider");
-
-    // Keep the original logo/image visible if no media is available
-    return;
-  }
+  if (!mediaItems.length) return;
 
   slider.innerHTML = "";
 
-  slider.style.position = "relative";
-  slider.style.overflow = "hidden";
-  slider.style.background = "#ffffff";
   let currentIndex = 0;
   let autoSlideTimer = null;
 
   const slides = [];
 
+  // Create all slides
   mediaItems.forEach((item, index) => {
     const type = String(item.type || "").trim().toLowerCase();
 
     const slide = document.createElement("div");
-
     slide.className = "hero-marketing-slide";
 
-    slide.style.width = "100%";
-    slide.style.height = "100%";
-    slide.style.overflow = "hidden";
-    slide.style.display = "none";
-    slide.style.alignItems = "center";
-    slide.style.justifyContent = "center";
-    slide.style.background = "#ffffff";
+    const media = type === "videos"
+      ? document.createElement("video")
+      : document.createElement("img");
+
     if (type === "videos") {
-      const video = document.createElement("video");
-
-      video.src = getVideo(item);
-      video.muted = true;
-      video.defaultMuted = true;
-      video.autoplay = true;
-      video.loop = false;
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = "metadata";
-
-      video.style.width = "100%";
-      video.style.height = "100%";
-      video.style.maxWidth = "100%";
-      video.style.maxHeight = "100%";
-      video.style.objectFit = "contain";
-      video.style.objectPosition = "center";
-      video.style.background = "#ffffff";
+      media.src = getVideo(item);
+      media.muted = true;
+      media.defaultMuted = true;
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+      media.loop = false;
 
       const poster = getImage(item);
+      if (poster) media.poster = poster;
 
-      if (poster) {
-        video.poster = poster;
-      }
-
-      video.addEventListener("error", () => {
-        console.error("Hero video loading failed:", item.title);
-
-        if (slides[currentIndex] === slide) {
-          clearTimeout(autoSlideTimer);
-
-          autoSlideTimer = setTimeout(() => {
-            nextSlide();
-          }, 5000);
-        }
+      media.addEventListener("ended", () => {
+        if (index === currentIndex) nextSlide();
       });
-
-      video.addEventListener("ended", () => {
-        if (slides[currentIndex] === slide) {
-          nextSlide();
-        }
-      });
-
-      slide.appendChild(video);
-
     } else {
-      const img = document.createElement("img");
-
-      img.src = getImage(item);
-      img.alt = item.title || "Roshani Power Services Gallery";
-
-      img.loading = "eager";
-      img.decoding = "async";
-      img.fetchPriority = index === 0 ? "high" : "auto";
-
-      img.style.display = "block";
-      img.style.width = "100%";
-      img.style.height = "100%";
-      img.style.maxWidth = "100%";
-      img.style.maxHeight = "100%";
-      img.style.objectFit = "contain";
-      img.style.objectPosition = "center center";
-      img.style.objectPosition = "center center";
-      img.style.flexShrink = "0";
-
-      attachImageFallback(img);
-
-      slide.appendChild(img);
+      media.src = getImage(item);
+      media.alt = item.title || "Gallery image";
+      media.loading = "eager";
+      media.decoding = "async";
+      attachImageFallback(media);
     }
 
+    // Force media to fit completely inside its slide.
+    media.style.setProperty("display", "block", "important");
+    media.style.setProperty("width", "100%", "important");
+    media.style.setProperty("height", "100%", "important");
+    media.style.setProperty("max-width", "100%", "important");
+    media.style.setProperty("max-height", "100%", "important");
+    media.style.setProperty("object-fit", "contain", "important");
+    media.style.setProperty("object-position", "center center", "important");
+    media.style.setProperty("position", "relative", "important");
+    media.style.setProperty("inset", "auto", "important");
+    media.style.setProperty("left", "auto", "important");
+    media.style.setProperty("right", "auto", "important");
+    media.style.setProperty("top", "auto", "important");
+    media.style.setProperty("margin", "0", "important");
+    media.style.setProperty("background", "#071b2b", "important");
+
+    slide.appendChild(media);
     slider.appendChild(slide);
     slides.push(slide);
   });
 
+  // Slider controls
   const previous = document.createElement("button");
-
   previous.type = "button";
   previous.className = "hero-marketing-arrow hero-marketing-prev";
   previous.textContent = "‹";
   previous.setAttribute("aria-label", "Previous slide");
 
   const next = document.createElement("button");
-
   next.type = "button";
   next.className = "hero-marketing-arrow hero-marketing-next";
   next.textContent = "›";
@@ -1172,50 +1116,61 @@ function renderHeroSlider(items = []) {
 
   const dotButtons = slides.map((slide, index) => {
     const dot = document.createElement("button");
-
     dot.type = "button";
     dot.className = "hero-marketing-dot";
-
-    dot.setAttribute(
-      "aria-label",
-      "Go to slide " + (index + 1)
-    );
-
+    dot.setAttribute("aria-label", "Go to slide " + (index + 1));
     dot.addEventListener("click", () => showSlide(index));
 
     dots.appendChild(dot);
-
     return dot;
   });
 
   slider.append(previous, next, dots);
 
+  // Three-image layout: previous, center and next.
   function showSlide(index) {
     clearTimeout(autoSlideTimer);
 
-    currentIndex =
-      (index + slides.length) % slides.length;
+    currentIndex = (index + slides.length) % slides.length;
 
     slides.forEach((slide, i) => {
-      const isActive = i === currentIndex;
+      const total = slides.length;
 
-      slide.style.display = isActive ? "flex" : "none";
-      slide.classList.toggle("active", isActive);
+      let position = (i - currentIndex + total) % total;
+
+      slide.style.setProperty("position", "absolute", "important");
+      slide.style.setProperty("top", "0", "important");
+      slide.style.setProperty("height", "100%", "important");
+      slide.style.setProperty("margin", "0", "important");
+      slide.style.setProperty("padding", "0", "important");
+      slide.style.setProperty("overflow", "hidden", "important");
+      slide.style.setProperty("display", "none", "important");
+      slide.style.setProperty("align-items", "center", "important");
+      slide.style.setProperty("justify-content", "center", "important");
+      slide.style.setProperty("background", "#071b2b", "important");
+
+      if (total === 1) {
+        if (position === 0) {
+          setSlidePosition(slide, 0, 100, 0);
+        }
+      } else if (position === 0) {
+        setSlidePosition(slide, 25, 50, 3);
+      } else if (position === total - 1) {
+        setSlidePosition(slide, 0, 25, 2);
+      } else if (position === 1) {
+        setSlidePosition(slide, 75, 25, 2);
+      }
 
       const video = slide.querySelector("video");
 
-      if (!video) return;
-
-      if (isActive) {
-        video.currentTime = 0;
-
-        video.play().catch(error => {
-          console.warn("Hero video play issue:", error);
-        });
-
-      } else {
-        video.pause();
-        video.currentTime = 0;
+      if (video) {
+        if (position === 0) {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+          video.currentTime = 0;
+        }
       }
     });
 
@@ -1223,12 +1178,24 @@ function renderHeroSlider(items = []) {
       dot.classList.toggle("active", i === currentIndex);
     });
 
-    const activeVideo =
-      slides[currentIndex].querySelector("video");
+    const activeVideo = slides[currentIndex].querySelector("video");
 
-    if (!activeVideo && slides.length > 1) {
+    if (!activeVideo && totalSlides() > 1) {
       autoSlideTimer = setTimeout(nextSlide, 5000);
     }
+  }
+
+  function setSlidePosition(slide, left, width, layer) {
+    slide.style.setProperty("display", "flex", "important");
+    slide.style.setProperty("left", left + "%", "important");
+    slide.style.setProperty("right", "auto", "important");
+    slide.style.setProperty("width", width + "%", "important");
+    slide.style.setProperty("height", "100%", "important");
+    slide.style.setProperty("z-index", String(layer), "important");
+  }
+
+  function totalSlides() {
+    return slides.length;
   }
 
   function nextSlide() {
@@ -1245,12 +1212,7 @@ function renderHeroSlider(items = []) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       clearTimeout(autoSlideTimer);
-
-      const video =
-        slides[currentIndex]?.querySelector("video");
-
-      if (video) video.pause();
-
+      slides[currentIndex]?.querySelector("video")?.pause();
     } else {
       showSlide(currentIndex);
     }
@@ -1258,11 +1220,7 @@ function renderHeroSlider(items = []) {
 
   showSlide(0);
 
-  console.log(
-    "Homepage hero slider initialized:",
-    mediaItems.length,
-    "items"
-  );
+  console.log("Three-image hero slider initialized:", slides.length);
 }
 
 /* =====================================
