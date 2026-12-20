@@ -423,18 +423,15 @@ function createCard(item, type, index) {
     mediaHTML = videoURL
       ? `
         <video
-          src="${escapeHTML(videoURL)}"
+          data-src="${escapeHTML(videoURL)}"
           ${
             image
               ? `poster="${escapeHTML(image)}"`
               : ""
           }
-          autoplay
           muted
-          loop
           playsinline
-          webkit-playsinline
-          preload="metadata"
+          preload="none"
           disablepictureinpicture
           style="width:100%;height:190px;object-fit:cover;background:#000">
         </video>
@@ -444,7 +441,6 @@ function createCard(item, type, index) {
           Video unavailable
         </div>
       `;
-
   } else if (image) {
     mediaHTML = `
       <img
@@ -500,22 +496,6 @@ function createCard(item, type, index) {
     </div>
   `;
 
-  // Video autoplay
-  if (type === "videos") {
-    const video = card.querySelector("video");
-
-    if (video) {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    }
-  }
 
   // Replace failed marketing images with a clean placeholder.
   const photo = card.querySelector("img");
@@ -817,20 +797,6 @@ function renderNormalSlider(grid, type, items) {
 
   track.appendChild(group2);
 
-  function playAllVideos() {
-    track.querySelectorAll("video").forEach(video => {
-      video.muted = true;
-      video.defaultMuted = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.playsInline = true;
-
-      video.play().catch(error => {
-        console.log("Video autoplay issue:", error);
-      });
-    });
-  }
-
   const left = document.createElement("button");
   left.className = "marketing-arrow marketing-left";
   left.type = "button";
@@ -934,14 +900,14 @@ function renderNormalSlider(grid, type, items) {
     if (!card) return;
 
     const clickedImage = event.target.closest("img");
+const clickedVideo = event.target.closest("video");
 
-    if (!clickedImage) return;
+if (!clickedImage && !clickedVideo) return;
 
-    const index = Number(card.dataset.marketingIndex);
-    const item = items[index];
+const index = Number(card.dataset.marketingIndex);
+const item = items[index];
 
-    if (!item) return;
-
+if (!item) return;
     if (type === "companyNews" || type === "printPress") {
       showArticle(item);
     }
@@ -952,17 +918,15 @@ function renderNormalSlider(grid, type, items) {
   });
 
   requestAnimationFrame(() => {
-    measureSlider();
-    playAllVideos();
-    startSlider();
-  });
+  measureSlider();
+  startSlider();
+});
 
   window.addEventListener("resize", () => {
-    stopSlider();
-    measureSlider();
-    playAllVideos();
-    startSlider();
-  });
+  stopSlider();
+  measureSlider();
+  startSlider();
+});
 }
 
 /* =====================================
@@ -1074,12 +1038,12 @@ function renderHeroSlider(items = []) {
   }
 );
     if (type === "videos") {
-      media.src = getVideo(item);
+      media.dataset.src = getVideo(item);
       media.muted = true;
       media.defaultMuted = true;
       media.controls = true;
       media.playsInline = true;
-      media.preload = "metadata";
+      media.preload = "none";
       media.loop = false;
 
       const poster = getImage(item);
@@ -1089,12 +1053,20 @@ function renderHeroSlider(items = []) {
         if (index === currentIndex) nextSlide();
       });
     } else {
-      media.src = getImage(item);
-      media.alt = item.title || "Gallery image";
-      media.loading = "eager";
-      media.decoding = "async";
-      attachImageFallback(media);
-    }
+  media.src = getImage(item);
+  media.alt = item.title || "Gallery image";
+
+  media.loading = index === 0 ? "eager" : "lazy";
+  media.decoding = "async";
+
+  if (index === 0) {
+    media.fetchPriority = "high";
+  } else {
+    media.fetchPriority = "low";
+  }
+
+  attachImageFallback(media);
+}
 
     // Force media to fit completely inside its slide.
     media.style.setProperty("display", "block", "important");
@@ -1199,13 +1171,16 @@ if (activeMedia) {
     const video = slide.querySelector("video");
 
     if (video) {
-      if (isActive) {
-        video.currentTime = 0;
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-        video.currentTime = 0;
-      }
+     if (isActive) {
+      if (!video.src && video.dataset.src) {
+      video.src = video.dataset.src;
+      video.load();
+     }
+
+      video.play().catch(() => {});
+     } else {
+      video.pause();
+     }
     }
   });
 
