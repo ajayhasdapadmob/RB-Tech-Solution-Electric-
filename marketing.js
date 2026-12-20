@@ -1114,7 +1114,7 @@ backdrop.style.backgroundImage = backdropImage
 backdrop.style.backgroundPosition = "center center";
 backdrop.style.backgroundSize = "cover";
 backdrop.style.backgroundRepeat = "no-repeat";
-backdrop.style.filter = "blur(0px)";
+backdrop.style.filter = "none";
 backdrop.style.transform = "scale(1.08)";
 backdrop.style.zIndex = "0";
 backdrop.style.backgroundColor = "#071b2b";
@@ -1124,7 +1124,7 @@ backdrop.style.backgroundImage = backdropImage
 backdrop.style.backgroundPosition = "center";
 backdrop.style.backgroundSize = "cover";
 backdrop.style.backgroundRepeat = "no-repeat";
-backdrop.style.filter = "blur(0px)";
+backdrop.style.filter = "none";
 backdrop.style.transform = "scale(1.08)";
 
 slide.appendChild(backdrop);
