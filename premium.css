@@ -1024,3 +1024,43 @@ body.rb-image-viewer-open { overflow: hidden !important; }
     margin: 0 !important;
     padding: 0 !important;
 }
+/* HERO SLIDER - ORIGINAL IMAGE RATIO */
+.hero-section {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+#heroMarketingSlider {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    aspect-ratio: 16 / 9;
+    overflow: hidden !important;
+    background: transparent !important;
+}
+
+.hero-marketing-slide {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+}
+
+.hero-marketing-slide img,
+.hero-marketing-slide video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: fill !important;
+    object-position: center !important;
+    background: transparent !important;
+}
