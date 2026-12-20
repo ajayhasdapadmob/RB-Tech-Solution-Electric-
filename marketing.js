@@ -1112,7 +1112,7 @@ backdrop.style.backgroundImage = backdropImage
   ? `url("${backdropImage.replace(/["\\]/g, "")}")`
   : "none";
 backdrop.style.backgroundPosition = "center center";
-backdrop.style.backgroundSize = "cover";
+backdrop.style.backgroundSize = "contain";
 backdrop.style.backgroundRepeat = "no-repeat";
 backdrop.style.filter = "none";
 backdrop.style.transform = "scale(1.08)";
@@ -1122,7 +1122,7 @@ backdrop.style.backgroundImage = backdropImage
   ? `url("${backdropImage.replace(/["\\]/g, "")}")`
   : "none";
 backdrop.style.backgroundPosition = "center";
-backdrop.style.backgroundSize = "cover";
+backdrop.style.backgroundSize = "contain";
 backdrop.style.backgroundRepeat = "no-repeat";
 backdrop.style.filter = "none";
 backdrop.style.transform = "scale(1.08)";
