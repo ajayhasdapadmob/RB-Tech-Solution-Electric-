@@ -1064,3 +1064,8 @@ body.rb-image-viewer-open { overflow: hidden !important; }
     object-position: center !important;
     background: transparent !important;
 }
+/* HIDE OLD HERO TEXT - KEEP IMAGE SLIDER VISIBLE */
+.hero-section .premium-hero-content,
+.hero-section .premium-hero-bottom {
+    display: none !important;
+}
