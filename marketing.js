@@ -1042,7 +1042,19 @@ function renderHeroSlider(items = []) {
   let autoSlideTimer = null;
 
   const slides = [];
+  function updateHeroRatio(media) {
+  const width = media.tagName === "VIDEO"
+    ? media.videoWidth
+    : media.naturalWidth;
 
+  const height = media.tagName === "VIDEO"
+    ? media.videoHeight
+    : media.naturalHeight;
+
+  if (!width || !height) return;
+
+  slider.style.aspectRatio = `${width} / ${height}`;
+}
   // Create all slides
   mediaItems.forEach((item, index) => {
     const type = String(item.type || "").trim().toLowerCase();
@@ -1053,7 +1065,14 @@ function renderHeroSlider(items = []) {
     const media = type === "videos"
       ? document.createElement("video")
       : document.createElement("img");
-
+       media.addEventListener(
+  type === "videos" ? "loadedmetadata" : "load",
+  () => {
+    if (index === currentIndex) {
+      updateHeroRatio(media);
+    }
+  }
+);
     if (type === "videos") {
       media.src = getVideo(item);
       media.muted = true;
@@ -1092,42 +1111,7 @@ function renderHeroSlider(items = []) {
     media.style.setProperty("top", "auto", "important");
     media.style.setProperty("margin", "0", "important");
     media.style.setProperty("background", "#071b2b", "important");
-    // SMART FIT BACKGROUND - SAME IMAGE BLURRED
-const backdrop = document.createElement("div");
-backdrop.className = "hero-marketing-backdrop";
-
-const backdropImage = type === "videos"
-  ? getImage(item)
-  : getImage(item);
-
-backdrop.style.position = "absolute";
-backdrop.style.position = "absolute";
-backdrop.style.top = "0";
-backdrop.style.left = "0";
-backdrop.style.right = "0";
-backdrop.style.bottom = "-100px";
-backdrop.style.zIndex = "0";
-backdrop.style.backgroundColor = "#071b2b";
-backdrop.style.backgroundImage = backdropImage
-  ? `url("${backdropImage.replace(/["\\]/g, "")}")`
-  : "none";
-backdrop.style.backgroundPosition = "center center";
-backdrop.style.backgroundSize = "contain";
-backdrop.style.backgroundRepeat = "no-repeat";
-backdrop.style.filter = "none";
-backdrop.style.transform = "scale(1.08)";
-backdrop.style.zIndex = "0";
-backdrop.style.backgroundColor = "#071b2b";
-backdrop.style.backgroundImage = backdropImage
-  ? `url("${backdropImage.replace(/["\\]/g, "")}")`
-  : "none";
-backdrop.style.backgroundPosition = "center";
-backdrop.style.backgroundSize = "contain";
-backdrop.style.backgroundRepeat = "no-repeat";
-backdrop.style.filter = "none";
-backdrop.style.transform = "scale(1.08)";
-
-slide.appendChild(backdrop);
+    
 
 media.style.setProperty("position", "relative", "important");
 media.style.setProperty("z-index", "1", "important");
@@ -1172,7 +1156,11 @@ function showSlide(index) {
   clearTimeout(autoSlideTimer);
 
   currentIndex = (index + slides.length) % slides.length;
+  const activeMedia = slides[currentIndex].querySelector("img, video");
 
+if (activeMedia) {
+  updateHeroRatio(activeMedia);
+}
   slides.forEach((slide, i) => {
     const isActive = i === currentIndex;
 
@@ -1187,11 +1175,11 @@ function showSlide(index) {
     slide.style.setProperty("height", "100%", "important");
     slide.style.setProperty("padding", "0", "important");
     slide.style.setProperty("margin", "0", "important");
-    slide.style.setProperty("overflow", "visible", "important");
+    slide.style.setProperty("overflow", "hidden", "important");
     slide.style.setProperty("display", isActive ? "flex" : "none", "important");
     slide.style.setProperty("align-items", "center", "important");
     slide.style.setProperty("justify-content", "center", "important");
-    slide.style.setProperty("background", "#071b2b", "important");
+    slide.style.setProperty("background", "transparent", "important");
     slide.style.setProperty("z-index", isActive ? "3" : "0", "important");
 
     const media = slide.querySelector("img, video");
