@@ -1011,3 +1011,16 @@ body.rb-image-viewer-open { overflow: hidden !important; }
     margin: 0 auto !important;
     padding: 0 !important;
 }
+/* HERO SLIDER - REMOVE OUTER BLACK GAPS */
+#heroMarketingSlider {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+}
+
+#heroMarketingSlider .hero-marketing-slide {
+    margin: 0 !important;
+    padding: 0 !important;
+}
