@@ -406,7 +406,40 @@ async function loadProducts() {
     }
   }
 }
+/* ================= LAZY PRODUCT LOADING ================= */
 
+let productsLoadingStarted = false;
+
+function scheduleProductLoading() {
+  if (productsLoadingStarted) return;
+
+  const target =
+    document.getElementById("products") ||
+    document.getElementById("productGrid");
+
+  if (!target) {
+    productsLoadingStarted = true;
+    loadProducts();
+    return;
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        productsLoadingStarted = true;
+        observer.disconnect();
+        loadProducts();
+      }
+    }, {
+      rootMargin: "600px 0px"
+    });
+
+    observer.observe(target);
+  } else {
+    productsLoadingStarted = true;
+    loadProducts();
+  }
+}
 /* ================= PRODUCT CARDS ================= */
 
 function productCardHTML(product) {
@@ -1152,9 +1185,7 @@ async function initializeWebsite() {
     applyTenantBranding();
 
     // Load products only after verification
-    loadProducts().catch(error => {
-      console.error("Product loading error:", error);
-    });
+   scheduleProductLoading();
 
     console.log(
       "Customer website initialized:",
