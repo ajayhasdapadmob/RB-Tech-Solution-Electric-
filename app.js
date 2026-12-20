@@ -318,6 +318,7 @@ function showInstantWebsiteBranding() {
     element.src = ROSHANI_LOGO;
     element.loading = "eager";
     element.decoding = "async";
+    element.fetchPriority = "high";
   });
 }
 
