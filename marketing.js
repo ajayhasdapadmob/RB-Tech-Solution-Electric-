@@ -1,4 +1,3 @@
-
 import { db } from "./firebase.js";
 
 import {
@@ -998,11 +997,7 @@ function renderHeroSlider(items = []) {
     return false;
   });
 
-    if (!mediaItems.length) return;
-
-  if (slider._heroCleanup) {
-    slider._heroCleanup();
-  }
+  if (!mediaItems.length) return;
 
   slider.innerHTML = "";
 
@@ -1227,28 +1222,14 @@ if (activeMedia) {
   previous.addEventListener("click", previousSlide);
   next.addEventListener("click", nextSlide);
 
-    const heroVisibilityHandler = () => {
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       clearTimeout(autoSlideTimer);
       slides[currentIndex]?.querySelector("video")?.pause();
     } else {
       showSlide(currentIndex);
     }
-  };
-
-  document.addEventListener(
-    "visibilitychange",
-    heroVisibilityHandler
-  );
-
-  slider._heroCleanup = () => {
-    clearTimeout(autoSlideTimer);
-
-    document.removeEventListener(
-      "visibilitychange",
-      heroVisibilityHandler
-    );
-  };
+  });
 
   showSlide(0);
 
