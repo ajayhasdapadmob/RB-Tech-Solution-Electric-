@@ -1056,7 +1056,7 @@ function renderHeroSlider(items = []) {
   media.dataset.src = getImage(item);
   media.alt = item.title || "Gallery image";
 
-  media.loading = "lazy";
+  media.loading = index === 0 ? "eager" : "lazy";
   media.decoding = "async";
 
   if (index === 0) {
