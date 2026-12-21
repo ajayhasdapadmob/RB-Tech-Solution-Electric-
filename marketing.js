@@ -999,10 +999,14 @@ function renderHeroSlider(items = []) {
 
   if (!mediaItems.length) return;
 
-  slider.innerHTML = "";
+if (slider._heroCleanup) {
+  slider._heroCleanup();
+}
 
-  let currentIndex = 0;
-  let autoSlideTimer = null;
+slider.innerHTML = "";
+
+let currentIndex = 0;
+let autoSlideTimer = null;
 
   const slides = [];
   function updateHeroRatio(media) {
@@ -1222,14 +1226,28 @@ if (activeMedia) {
   previous.addEventListener("click", previousSlide);
   next.addEventListener("click", nextSlide);
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      clearTimeout(autoSlideTimer);
-      slides[currentIndex]?.querySelector("video")?.pause();
-    } else {
-      showSlide(currentIndex);
-    }
-  });
+  const heroVisibilityHandler = () => {
+  if (document.hidden) {
+    clearTimeout(autoSlideTimer);
+    slides[currentIndex]?.querySelector("video")?.pause();
+  } else {
+    showSlide(currentIndex);
+  }
+};
+
+document.addEventListener(
+  "visibilitychange",
+  heroVisibilityHandler
+);
+
+slider._heroCleanup = () => {
+  clearTimeout(autoSlideTimer);
+
+  document.removeEventListener(
+    "visibilitychange",
+    heroVisibilityHandler
+  );
+};
 
   showSlide(0);
 
@@ -1554,54 +1572,64 @@ async function loadMarketingContent() {
     ===================================== */
 
     else if (marketingWebsiteMode === "customer") {
-      const results = await Promise.allSettled([
-        getDocs(
-          query(
-            collection(db, MARKETING_COLLECTION),
-            where("customerId", "==", marketingTenantId),
-            where("active", "==", true)
-          )
-        ),
 
-        getDocs(
-          query(
-            collection(db, "customerProducts"),
-            where("customerId", "==", marketingTenantId),
-            where("active", "==", true)
-          )
-        )
-      ]);
+  // Start both Firestore requests together
+  const marketingPromise = getDocs(
+    query(
+      collection(db, MARKETING_COLLECTION),
+      where("customerId", "==", marketingTenantId),
+      where("active", "==", true)
+    )
+  );
 
-      if (results[0].status === "fulfilled") {
-        marketingItems = results[0].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
+  const customerProductsPromise = getDocs(
+    query(
+      collection(db, "customerProducts"),
+      where("customerId", "==", marketingTenantId),
+      where("active", "==", true)
+    )
+  );
 
-      } else {
-        console.error(
-          "Customer marketing error:",
-          results[0].reason
-        );
-      }
+  // STEP 1: Load Marketing Images first
+  const marketingResult = await Promise.allSettled([
+    marketingPromise
+  ]);
 
-      if (results[1].status === "fulfilled") {
-        customerProducts = results[1].value.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }));
+  if (marketingResult[0].status === "fulfilled") {
+    marketingItems = marketingResult[0].value.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+  } else {
+    console.error(
+      "Customer marketing error:",
+      marketingResult[0].reason
+    );
+  }
 
-      } else {
-        console.error(
-          "Customer products error:",
-          results[1].reason
-        );
-      }
+  // Show Marketing Images immediately
+  renderHeroSlider(marketingItems);
 
-      // Never load RB old products on a customer website
-      oldProducts = [];
-    }
+  // STEP 2: Load Customer Products
+  const productsResult = await Promise.allSettled([
+    customerProductsPromise
+  ]);
 
+  if (productsResult[0].status === "fulfilled") {
+    customerProducts = productsResult[0].value.docs.map(d => ({
+      id: d.id,
+      ...d.data()
+    }));
+  } else {
+    console.error(
+      "Customer products error:",
+      productsResult[0].reason
+    );
+  }
+
+  // Never load RB old products on a customer website
+  oldProducts = [];
+}
     /* =====================================
        CONVERT PRODUCTS TO GALLERY
     ===================================== */
