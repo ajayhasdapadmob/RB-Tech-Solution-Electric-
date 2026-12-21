@@ -1053,10 +1053,10 @@ function renderHeroSlider(items = []) {
         if (index === currentIndex) nextSlide();
       });
     } else {
-  media.src = getImage(item);
+  media.dataset.src = getImage(item);
   media.alt = item.title || "Gallery image";
 
-  media.loading = index === 0 ? "eager" : "lazy";
+  media.loading = "lazy";
   media.decoding = "async";
 
   if (index === 0) {
@@ -1067,7 +1067,6 @@ function renderHeroSlider(items = []) {
 
   attachImageFallback(media);
 }
-
     // Force media to fit completely inside its slide.
     media.style.setProperty("display", "block", "important");
     media.style.setProperty("width", "100%", "important");
@@ -1129,6 +1128,12 @@ function showSlide(index) {
 
   currentIndex = (index + slides.length) % slides.length;
   const activeMedia = slides[currentIndex].querySelector("img, video");
+
+if (activeMedia && activeMedia.tagName === "IMG") {
+  if (!activeMedia.getAttribute("src") && activeMedia.dataset.src) {
+    activeMedia.src = activeMedia.dataset.src;
+  }
+}
 
 if (activeMedia) {
   updateHeroRatio(activeMedia);
