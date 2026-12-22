@@ -1709,10 +1709,11 @@ async function loadMarketingContent() {
       .filter(Boolean);
 
     const allMarketingItems = [
-      ...marketingItems,
-      ...oldProductGallery,
-      ...customerProductGallery
-    ];
+  ...marketingItems,
+  ...oldProductGallery,
+  ...customerProductGallery,
+  ...WEBSITE_SLIDER_IMAGES
+];
 
     /* =====================================
        HOMEPAGE TOP SLIDER
