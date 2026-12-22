@@ -159,9 +159,20 @@ function showUnavailableImage(img) {
 
 function attachImageFallback(img) {
   if (!img) return;
-  img.addEventListener("error", () => showUnavailableImage(img), { once: true });
-  if (img.getAttribute("src") && img.complete && img.naturalWidth === 0) {
-  showUnavailableImage(img);
+
+  img.addEventListener(
+    "error",
+    () => showUnavailableImage(img),
+    { once: true }
+  );
+
+  if (
+    img.getAttribute("src") &&
+    img.complete &&
+    img.naturalWidth === 0
+  ) {
+    showUnavailableImage(img);
+  }
 }
 
 function safeURL(value) {
@@ -1054,9 +1065,6 @@ function renderHeroSlider(items = []) {
   if (!slider) return;
 
   const mediaItems = items.filter(item => {
-    console.log("HERO TEST - Total items:", items.length);
-    console.log("HERO TEST - Valid images:", mediaItems.length);
-   console.log("HERO TEST - Slider element:", slider);
     const type = String(item.type || "").trim().toLowerCase();
 
     if (item.active !== true) return false;
