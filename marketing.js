@@ -1674,8 +1674,10 @@ async function loadMarketingContent() {
   }
 
   // Show Marketing Images immediately
-  renderHeroSlider(marketingItems);
-
+renderHeroSlider([
+  ...marketingItems,
+  ...WEBSITE_SLIDER_IMAGES
+]);
   // STEP 2: Load Customer Products
   const productsResult = await Promise.allSettled([
     customerProductsPromise
