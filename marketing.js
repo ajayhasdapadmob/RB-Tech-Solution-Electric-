@@ -1823,4 +1823,8 @@ document.addEventListener("keydown", event => {
    START
 ===================================== */
 
+// Show website images immediately
+renderHeroSlider(WEBSITE_SLIDER_IMAGES);
+
+// Load Firebase marketing content in background
 loadMarketingContent();
