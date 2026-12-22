@@ -28,6 +28,72 @@ const SECTION_CONFIG = {
 const $ = id => document.getElementById(id);
 
 /* =====================================
+   WEBSITE IMAGES
+===================================== */
+
+const WEBSITE_SLIDER_IMAGES = [
+  {
+    title: "Company Image",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/WhatsApp%20Image%202026-12-16%20at%206.08.15%20PM.jpeg"
+  },
+  {
+    title: "Electrical Image",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/images.jfif"
+  },
+  {
+    title: "Company Logo",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/imagesroshani-power-services-logo.webp"
+  },
+  {
+    title: "Company Icon",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/roshani-power-services-icon.png"
+  },
+  {
+    title: "Image 1",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed.webp"
+  },
+  {
+    title: "Image 2",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed%20(1).webp"
+  },
+  {
+    title: "Image 3",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed%20(2).webp"
+  },
+  {
+    title: "Image 4",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed%20(3).webp"
+  },
+  {
+    title: "Image 5",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed%20(4).webp"
+  },
+  {
+    title: "Image 6",
+    type: "gallery",
+    active: true,
+    mediaUrl: "https://roshanipowerservices.com/images/unnamed%20(5).webp"
+  }
+];
+/* =====================================
    TENANT / DOMAIN SETTINGS
 ===================================== */
 
