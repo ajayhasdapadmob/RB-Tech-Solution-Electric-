@@ -1054,6 +1054,9 @@ function renderHeroSlider(items = []) {
   if (!slider) return;
 
   const mediaItems = items.filter(item => {
+    console.log("HERO TEST - Total items:", items.length);
+    console.log("HERO TEST - Valid images:", mediaItems.length);
+   console.log("HERO TEST - Slider element:", slider);
     const type = String(item.type || "").trim().toLowerCase();
 
     if (item.active !== true) return false;
