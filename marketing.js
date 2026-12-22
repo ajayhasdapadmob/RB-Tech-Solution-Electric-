@@ -160,7 +160,8 @@ function showUnavailableImage(img) {
 function attachImageFallback(img) {
   if (!img) return;
   img.addEventListener("error", () => showUnavailableImage(img), { once: true });
-  if (img.complete && img.naturalWidth === 0) showUnavailableImage(img);
+  if (img.getAttribute("src") && img.complete && img.naturalWidth === 0) {
+  showUnavailableImage(img);
 }
 
 function safeURL(value) {
