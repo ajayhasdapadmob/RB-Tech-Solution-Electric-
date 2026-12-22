@@ -45,18 +45,6 @@ const WEBSITE_SLIDER_IMAGES = [
     mediaUrl: "https://roshanipowerservices.com/images/images.jfif"
   },
   {
-    title: "Company Logo",
-    type: "gallery",
-    active: true,
-    mediaUrl: "https://roshanipowerservices.com/images/imagesroshani-power-services-logo.webp"
-  },
-  {
-    title: "Company Icon",
-    type: "gallery",
-    active: true,
-    mediaUrl: "https://roshanipowerservices.com/images/roshani-power-services-icon.png"
-  },
-  {
     title: "Image 1",
     type: "gallery",
     active: true,
