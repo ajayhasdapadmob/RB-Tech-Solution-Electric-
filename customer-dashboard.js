@@ -250,7 +250,11 @@ async function openDashboard(user) {
   }
 
   const subscriptionError = checkSubscription(customer);
-
+console.log("CUSTOMER DATA:", customer);
+console.log("STATUS:", customer.status);
+console.log("EXPIRY:", customer.subscriptionExpiry);
+console.log("EXPIRY TYPE:", typeof customer.subscriptionExpiry);
+console.log("SUBSCRIPTION ERROR:", subscriptionError);
   if (subscriptionError) {
     showMessage(subscriptionError, true);
     await signOut(auth);
