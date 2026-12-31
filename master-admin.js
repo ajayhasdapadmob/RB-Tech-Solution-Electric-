@@ -971,12 +971,19 @@ async function saveCustomerEdit(event) {
       const websiteActive = oldCustomer.websiteActive !== false;
 
       batch.set(publicWebsiteRef, {
-        customerId,
-        active: websiteActive && domainVerified,
-        domainVerified,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
+  customerId,
+  businessName,
+  phone,
+  ownerName,
+  uid: oldCustomer.uid || "",
+  email: oldCustomer.email || "",
+  logoUrl: oldCustomer.websiteLogo || "",
+  websiteLogo: oldCustomer.websiteLogo || "",
+  subscriptionExpiry: Timestamp.fromDate(expiryDate),
+  active: websiteActive && domainVerified,
+  domainVerified,
+  updatedAt: serverTimestamp()
+}, { merge: true });    }
 
     await batch.commit();
 
@@ -1313,11 +1320,19 @@ async function saveWebsiteSettings(event) {
       );
 
       batch.set(publicWebsiteRef, {
-        customerId,
-        active: websiteActive && domainVerified,
-        domainVerified,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+  customerId,
+  businessName: oldCustomer.businessName || "",
+  phone: oldCustomer.phone || "",
+  ownerName: oldCustomer.ownerName || "",
+  email: oldCustomer.email || "",
+  uid: oldCustomer.uid || "",
+  logoUrl: logo,
+  websiteLogo: logo,
+  subscriptionExpiry: oldCustomer.subscriptionExpiry,
+  active: websiteActive && domainVerified,
+  domainVerified,
+  updatedAt: serverTimestamp()
+}, { merge: true });
     }
 
     await batch.commit();
@@ -1698,7 +1713,25 @@ async function approveSubscriptionRequest(requestId, button) {
       status: "active",
       updatedAt: serverTimestamp()
     });
+// Sync the same expiry date to the public website.
+const customerDomain = normalizeDomain(customer.customDomain);
 
+if (customerDomain) {
+  const publicWebsiteRef = doc(
+    db,
+    "publicWebsites",
+    customerDomain
+  );
+
+  batch.set(publicWebsiteRef, {
+    customerId: request.customerId,
+    subscriptionExpiry: Timestamp.fromDate(newExpiry),
+    active: customer.websiteActive !== false &&
+            customer.domainVerified === true,
+    domainVerified: customer.domainVerified === true,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+}
     batch.update(requestRef, {
       status: "approved",
       reviewedAt: serverTimestamp(),
