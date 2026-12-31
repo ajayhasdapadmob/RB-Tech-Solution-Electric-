@@ -94,19 +94,36 @@ async function findCustomer(uid) {
   };
 }
 
+
 function checkSubscription(customer) {
-  if (customer.status !== "active") {
+  const status = String(customer.status || "").trim().toLowerCase();
+
+  if (status !== "active") {
     return "Your account is inactive. Please contact the administrator.";
   }
 
-  if (
-    !customer.subscriptionExpiry ||
-    typeof customer.subscriptionExpiry.toDate !== "function"
-  ) {
+  const value = customer.subscriptionExpiry;
+
+  if (!value) {
     return "Subscription expiry is missing or invalid.";
   }
 
-  if (customer.subscriptionExpiry.toDate().getTime() <= Date.now()) {
+  let expiry;
+
+  if (typeof value.toDate === "function") {
+    expiry = value.toDate();
+  } else {
+    expiry = new Date(value);
+  }
+
+  if (Number.isNaN(expiry.getTime())) {
+    return "Subscription expiry is missing or invalid.";
+  }
+
+  // Expiry date ke poore din tak subscription active rahegi.
+  expiry.setHours(23, 59, 59, 999);
+
+  if (expiry.getTime() < Date.now()) {
     return "Your subscription has expired. Please contact the administrator.";
   }
 
